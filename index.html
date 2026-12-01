@@ -316,7 +316,7 @@ $('bkIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.f
 const flush=()=>saveLocal();
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 const ro=new ResizeObserver(()=>go(cur));ro.observe(pager);
 requestAnimationFrame(()=>go(1));
 fillSliders();render();
