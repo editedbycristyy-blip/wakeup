@@ -40,7 +40,9 @@ h2{font-size:32px;line-height:1.05;margin:4px 0 18px}
 .home h1{font-size:clamp(44px,13vw,72px);line-height:1;margin:0;text-align:center;text-wrap:balance}
 .home .date{text-align:center;color:var(--mute);margin:6px 0 26px;font-size:15px}
 .home .period{text-align:center;margin:0 0 8px;font:600 14px Inter,sans-serif;color:var(--acc)}
-.home .line{text-align:center;margin:12px auto 0;max-width:30ch;font-size:17px;text-wrap:balance}
+.home .gotham{text-align:center;margin:10px 0 0;font:800 19px/1.2 Archivo,Inter,sans-serif;color:var(--acc);letter-spacing:-.01em}
+.home.has-wall .gotham{color:#ffb39f}
+.home .line{text-align:center;margin:10px auto 0;max-width:30ch;font-size:17px;text-wrap:balance}
 .wallbtn{position:absolute;top:calc(env(safe-area-inset-top) + 14px);right:max(16px,env(safe-area-inset-right));font:600 13px Inter,sans-serif;color:var(--ink);background:color-mix(in srgb,var(--card) 75%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;min-height:40px;padding:0 14px;display:inline-flex;align-items:center;cursor:pointer;z-index:2}
 .wallbtn[hidden]{display:none}
 .wallbtn.rm{right:auto;left:max(16px,env(safe-area-inset-left))}
@@ -161,6 +163,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
     <div class="greet">
     <p class="period" id="period"></p>
     <h1 id="hello">Wake up, Mr. Cristy</h1>
+    <p class="gotham">Wake up, Gotham needs you.</p>
     <p class="line" id="line"></p>
     <p class="date" id="date"></p>
     </div>
@@ -290,7 +293,7 @@ const push=async()=>{saveLocal();if(!ref){$('save').textContent='Salvat ✓';ret
   try{await ref.set(S);$('save').textContent='Salvat ✓'}catch(e){$('save').textContent='Salvat pe telefon (fără sincronizare)'}};
 M.forEach(m=>$('s-'+m.k).addEventListener('input',e=>{
   S.days[T]=Object.assign({},day(T),{[m.k]:+e.target.value});paint(m);render();
-  $('save').textContent='Se salvează…';clearTimeout(timer);timer=setTimeout(push,700);
+  saveLocal();$('save').textContent='Salvat automat ✓';
 }));
 
 
@@ -310,6 +313,9 @@ $('bkIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.f
     if(typeof o.wall==='string'&&o.wall.startsWith('data:image/')){setWall(o.wall);storeWall(o.wall)}
     fillSliders();render();$('save').textContent='Backup importat ✓'}catch(err){$('save').textContent='Fișierul nu e un backup valid'}
   e.target.value=''});
+const flush=()=>saveLocal();
+addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const ro=new ResizeObserver(()=>go(cur));ro.observe(pager);
 requestAnimationFrame(()=>go(1));
