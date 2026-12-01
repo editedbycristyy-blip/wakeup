@@ -28,6 +28,35 @@
 :root[data-skin=arctic]{--bg:#05070a;--card:#0e131a;--line:#1f2a36;--ink:#f1f6fb;--mute:#8d9aab;--acc:#3b82f6;--acc2:#e0f2fe;--sky:#93c5fd;--sun1:#ffffff;--sun3:#1e3a8a}
 :root[data-skin=violet]{--bg:#07051a;--card:#120e2a;--line:#251e4a;--ink:#f0ecff;--mute:#9c95c4;--acc:#7c3aed;--acc2:#38bdf8;--sky:#38bdf8;--sun1:#c4b5fd;--sun3:#1e1b4b}
 :root[data-skin=neo] .sun,:root[data-skin=arctic] .sun,:root[data-skin=violet] .sun{background:radial-gradient(circle at 50% 38%,var(--sun1),var(--acc2) 28%,var(--acc) 62%,var(--sun3));box-shadow:0 0 0 1px color-mix(in srgb,var(--acc2) 50%,transparent),0 0 0 18px color-mix(in srgb,var(--acc) 10%,transparent),0 0 0 19px color-mix(in srgb,var(--acc2) 25%,transparent),0 0 90px color-mix(in srgb,var(--acc) 70%,transparent)}
+/* splash */
+.splash{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#ffffff 0%,#eceef1 35%,#c9ced6 70%,#8f96a1 100%);transition:opacity .5s ease,visibility .5s;padding:24px}
+.splash.out{opacity:0;visibility:hidden}
+.sp-in{text-align:center}
+.sp-big{margin:0;font:800 clamp(52px,15vw,96px)/.95 Archivo,Inter,sans-serif;letter-spacing:-.04em;color:#0b0d12;text-wrap:balance;background:linear-gradient(180deg,#0b0d12 30%,#4a515c);-webkit-background-clip:text;background-clip:text;color:transparent;animation:spIn .9s cubic-bezier(.2,.8,.2,1) both}
+.sp-bar{width:120px;height:4px;border-radius:4px;background:rgba(11,13,18,.12);margin:28px auto 0;overflow:hidden}
+.sp-bar i{display:block;height:100%;width:40%;border-radius:4px;background:#0b0d12;animation:spBar 1.1s ease-in-out infinite}
+@keyframes spIn{from{opacity:0;transform:translateY(16px) scale(.96);filter:blur(6px)}}
+@keyframes spBar{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+@media(prefers-reduced-motion:reduce){.sp-big,.sp-bar i{animation:none}}
+/* onboarding */
+.onb{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(120% 70% at 50% 110%,color-mix(in srgb,var(--acc) 45%,transparent),transparent 70%),var(--bg)}
+.onb[hidden]{display:none}
+.onb-card{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:24px 20px}
+.onb-card h2{margin:4px 0 18px}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--mute);margin-bottom:14px}
+.fld input{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:0 14px;width:100%}
+.onb-err{color:#e0434b;font-size:13px;min-height:18px;margin:0 0 4px}
+/* weight */
+.kgctl{display:flex;align-items:center;gap:10px;margin-top:8px}
+.kgb{flex:none;width:52px;height:52px;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 24px Inter,sans-serif;cursor:pointer}
+.kgb:active{background:var(--acc);color:#fff}
+.kgbox{flex:1;justify-content:center;background:var(--bg);border:1px solid var(--line);border-radius:16px;min-height:52px;padding:0 14px}
+.kgbox input{width:100%;text-align:center;border:0;background:transparent;color:var(--ink);font:800 28px Archivo,Inter,sans-serif;min-height:50px;-moz-appearance:textfield}
+.kgbox input::-webkit-outer-spin-button,.kgbox input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.kgrow{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.kgrow .num{font-size:32px}
+.kgspark{display:flex;align-items:flex-end;gap:3px;height:48px;margin-top:10px}
+.kgspark i{flex:1;border-radius:3px 3px 1px 1px;background:color-mix(in srgb,var(--acc2) 55%,transparent);min-height:3px}
+.kgspark i:last-child{background:var(--acc)}
 /* settings */
 .setbtn{left:max(16px,env(safe-area-inset-left));right:auto;width:44px;padding:0;justify-content:center}
 .setbtn svg{width:20px;height:20px}
@@ -187,6 +216,14 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
 </style>
 </head>
 <body>
+<div class="splash" id="splash" aria-hidden="true"><div class="sp-in"><p class="sp-big" id="spText">What's up, Mr.?</p><div class="sp-bar"><i></i></div></div></div>
+<div class="onb" id="onb" role="dialog" aria-modal="true" aria-labelledby="onbT" hidden><form class="onb-card" id="onbForm" novalidate>
+  <p class="sub">Bun venit</p><h2 id="onbT">Hai să facem cunoștință</h2>
+  <label class="fld">Cum te cheamă?<input id="onbName" maxlength="24" autocomplete="given-name" placeholder="ex. Cristy"></label>
+  <label class="fld">Câte kilograme ai acum?<span class="ein"><input id="onbKg" type="number" inputmode="decimal" step="0.1" min="30" max="300" placeholder="ex. 75"><em>kg</em></span></label>
+  <p class="onb-err" id="onbErr" aria-live="polite"></p>
+  <button class="addbtn" type="submit">Începe</button>
+</form></div>
 <div class="pager" id="pager">
   <section class="pg" id="p0" aria-label="Progres"><div class="in">
     <p class="sub">Progresul tău</p>
@@ -201,6 +238,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
     </div>
     <div class="card"><h3>Obiectivele de azi</h3><div id="bars"></div><p class="rule">Sub o treime din obiectiv îți scade scorul. Telefonul: sub 3h adaugă, 3h e neutru, peste 3h scade.</p></div>
     <div class="card"><h3>Ultimele 7 zile</h3><div class="week" id="week"></div></div>
+    <div class="card kgprog" id="kgProg"><h3>Greutate</h3><div class="kgrow"><span class="num" id="kgNow">–</span><span class="sub" id="kgDiff"></span></div><div class="kgspark" id="kgSpark"></div></div>
     <div class="card"><div class="stats">
       <div><span class="num" id="stStreak">0</span><small>zile la rând peste 70%</small></div>
       <div><span class="num" id="stGym">0h</span><small>sală în 7 zile</small></div>
@@ -222,7 +260,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
     <div class="sun" aria-hidden="true"></div>
     <div class="greet">
     <p class="period" id="period"></p>
-    <h1 id="hello">Wake up, Mr. Cristy</h1>
+    <h1 id="hello">Wake up, Mr.</h1>
     <p class="gotham">Wake up, Gotham needs you.</p>
     <p class="line" id="line"></p>
     <p class="date" id="date"></p>
@@ -234,6 +272,8 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
     <div class="jh"><button class="edbtn" id="editBtn">✎ Editează</button><p class="sub" id="noteDate">Azi</p></div>
     <h2 id="jTitle">Jurnalul zilei</h2>
     <p class="lastsave" id="lastSave"></p>
+    <div class="sl kgcard" id="kgCard"><div class="top"><label for="kgIn">Greutate azi</label><span class="sub" id="kgPrev"></span></div>
+      <div class="kgctl"><button type="button" class="kgb" id="kgMinus" aria-label="Scade 0,1 kg">−</button><span class="ein kgbox"><input id="kgIn" type="number" inputmode="decimal" step="0.1" min="30" max="300" placeholder="–"><em>kg</em></span><button type="button" class="kgb" id="kgPlus" aria-label="Crește 0,1 kg">+</button></div></div>
     <div id="sliders"></div>
     <p class="save" id="save" aria-live="polite"></p>
     <div class="card backup"><h3>Backup</h3><p class="sub">Datele stau doar pe telefonul tău. Salvează din când în când un backup.</p>
@@ -242,6 +282,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
 </div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="setT"><div class="panel">
   <div class="ph"><h2 id="setT">Setări</h2><button class="x" id="setClose" aria-label="Închide">×</button></div>
+  <h3>Profil</h3><div class="egrid"><label class="full">Numele tău<input id="setName" maxlength="24"></label></div>
   <h3>Temă</h3><div class="skins" id="skins"></div>
   <h3>Fundal pagina de start</h3>
   <div class="prow"><label for="wallIn">Alege o poză</label><button id="wallRm" hidden>Scoate poza</button></div>
@@ -285,20 +326,23 @@ const score=k=>{const d=day(k);if(!M.some(m=>d[m.k]!=null))return 0;
 const now=new Date();
 $('date').textContent=now.toLocaleDateString('ro-RO',{weekday:'long',day:'numeric',month:'long'});
 const G=[
- {from:5,to:8,p:'Dimineață devreme',h:'Wake up, Mr. Cristy',l:['Lumea încă doarme. Tu deja câștigi.','Primul pahar de apă, apoi la treabă.','Ziua e a ta înainte s-o ia altcineva.']},
- {from:8,to:12,p:'Dimineață',h:'Good morning, Mr. Cristy',l:['Fă azi ce alții amână pe mâine.','Un clip editat, o oră de învățat, o sală. Simplu.','Disciplina bate motivația. Mereu.']},
- {from:12,to:14,p:'Prânz',h:'Good noon, Mr. Cristy',l:['Ai mâncat? Notează și mergi mai departe.','Jumătate de zi. Jumătate de obiective?','Realimentează. A doua repriză începe acum.']},
- {from:14,to:18,p:'După-amiază',h:'Good afternoon, Mr. Cristy',l:['Acum se separă cei care termină de cei care încep.','Încă un render, încă un set.','Bea apă. Serios.']},
- {from:18,to:22,p:'Seară',h:'Good evening, Mr. Cristy',l:['Închide ziua cu capul sus.','Mai e timp pentru încă o oră bună.','Lasă telefonul. Ai făcut destul scroll azi.']},
- {from:22,to:29,p:'Noapte',h:'Good night, Mr. Cristy',l:['Somnul e parte din antrenament.','Notează ziua și închide ecranul.','Mâine o luăm de la capăt, mai bine.']}
+ {from:5,to:8,p:'Dimineață devreme',h:'Wake up',l:['Lumea încă doarme. Tu deja câștigi.','Primul pahar de apă, apoi la treabă.','Ziua e a ta înainte s-o ia altcineva.']},
+ {from:8,to:12,p:'Dimineață',h:'Good morning',l:['Fă azi ce alții amână pe mâine.','Un clip editat, o oră de învățat, o sală. Simplu.','Disciplina bate motivația. Mereu.']},
+ {from:12,to:14,p:'Prânz',h:'Good noon',l:['Ai mâncat? Notează și mergi mai departe.','Jumătate de zi. Jumătate de obiective?','Realimentează. A doua repriză începe acum.']},
+ {from:14,to:18,p:'După-amiază',h:'Good afternoon',l:['Acum se separă cei care termină de cei care încep.','Încă un render, încă un set.','Bea apă. Serios.']},
+ {from:18,to:22,p:'Seară',h:'Good evening',l:['Închide ziua cu capul sus.','Mai e timp pentru încă o oră bună.','Lasă telefonul. Ai făcut destul scroll azi.']},
+ {from:22,to:29,p:'Noapte',h:'Good night',l:['Somnul e parte din antrenament.','Notează ziua și închide ecranul.','Mâine o luăm de la capăt, mai bine.']}
 ];
 const greet=()=>{const t=new Date(),h=t.getHours(),hh=h<5?h+24:h;const g=G.find(x=>hh>=x.from&&hh<x.to)||G[0];
   const doy=Math.floor((t-new Date(t.getFullYear(),0,0))/864e5);
-  $('period').textContent=g.p;$('hello').textContent=g.h;$('line').textContent=g.l[doy%g.l.length]};
-greet();setInterval(greet,60000);
+  $('period').textContent=g.p;$('hello').textContent=g.h+', '+mr();$('line').textContent=g.l[doy%g.l.length]};
 
 // wallpaper
 const home=$('p1');
+let P={name:'',kg:null};try{const v=JSON.parse(localStorage.getItem('wakeup-profile'));if(v&&typeof v==='object')P=Object.assign(P,v)}catch(e){}
+const saveP=()=>{try{localStorage.setItem('wakeup-profile',JSON.stringify(P))}catch(e){}};
+function mr(){return P.name?'Mr. '+P.name:'Mr.'}
+greet();setInterval(greet,60000);
 const SK=[
  {k:'neo',n:'Gotham Neon',d:'Albastru electric pe negru',g:'linear-gradient(120deg,#04060c 15%,#2563ff 60%,#22d3ee)',tc:'#04060c'},
  {k:'arctic',n:'Arctic',d:'Negru cu albastru-gheață',g:'linear-gradient(120deg,#05070a 15%,#3b82f6 60%,#e0f2fe)',tc:'#05070a'},
@@ -368,8 +412,18 @@ const render=()=>{
   $('stStreak').textContent=st;
   const sum=k=>days.reduce((a,x)=>a+(+day(key(x))[k]||0),0);
   $('stGym').textContent=+sum('gym').toFixed(1)+'h';$('stEdit').textContent=+sum('edit').toFixed(1)+'h';
+  renderKg();
   renderCal();
 };
+function renderKg(){const ks=Object.keys(S.days).filter(k=>k<=T&&S.days[k].kg!=null).sort();
+  if(!ks.length){$('kgNow').textContent='–';$('kgDiff').textContent='Pune-ți greutatea în Jurnal.';$('kgSpark').innerHTML='';return}
+  const cur=S.days[ks[ks.length-1]].kg,first=S.days[ks[0]].kg;
+  const wk=new Date();wk.setDate(wk.getDate()-7);const wkk=key(wk);const prev=ks.filter(k=>k<=wkk);const pw=prev.length?S.days[prev[prev.length-1]].kg:null;
+  const f=d=>(d>0?'+':'')+(Math.round(d*10)/10)+' kg';
+  $('kgNow').textContent=cur+' kg';
+  $('kgDiff').textContent=[pw!=null?f(cur-pw)+' față de acum o săptămână':'',ks.length>1?f(cur-first)+' de la început':''].filter(Boolean).join(' · ')||'Prima înregistrare';
+  const last=ks.slice(-30).map(k=>S.days[k].kg),mn=Math.min(...last),mx=Math.max(...last),rg=mx-mn||1;
+  $('kgSpark').innerHTML=last.length>1?last.map(v=>`<i style="height:${Math.round(15+85*(v-mn)/rg)}%"></i>`).join(''):''}
 
 // calendar
 let calY=now.getFullYear(),calM=now.getMonth(),calSel=T;
@@ -468,6 +522,27 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{update
 const ro=new ResizeObserver(()=>go(cur));ro.observe(pager);
 requestAnimationFrame(()=>go(1));
 buildSliders();render();
+// splash + onboarding
+$('spText').textContent="What's up, "+mr()+'?';
+const showOnb=()=>{$('onb').hidden=false;setTimeout(()=>$('onbName').focus(),50)};
+setTimeout(()=>{$('splash').classList.add('out');if(!P.name)showOnb()},1700);
+$('onbForm').addEventListener('submit',e=>{e.preventDefault();const n=$('onbName').value.trim(),k=num($('onbKg').value);
+  if(!n){$('onbErr').textContent='Scrie-ți numele.';return}
+  if(!(k>=30&&k<=300)){$('onbErr').textContent='Pune greutatea în kg, între 30 și 300.';return}
+  P.name=n;P.kg=Math.round(k*10)/10;saveP();
+  if(day(T).kg==null){S.days[T]=Object.assign({},day(T),{kg:P.kg});saveLocal(true)}
+  $('onb').hidden=true;greet();$('setName').value=P.name;fillKg();render()});
+$('setName').value=P.name||'';
+$('setName').addEventListener('change',e=>{const v=e.target.value.trim();if(v){P.name=v;saveP();greet()}else e.target.value=P.name});
+// weight
+const lastKg=before=>{const ks=Object.keys(S.days).filter(k=>k<before&&S.days[k].kg!=null).sort();return ks.length?S.days[ks[ks.length-1]].kg:null};
+function fillKg(){const v=day(T).kg;$('kgIn').value=v!=null?v:'';const p=lastKg(T);$('kgPrev').textContent=p!=null?'ultima: '+p+' kg':''}
+const setKg=v=>{v=Math.round(v*10)/10;if(!(v>=30&&v<=300))return;S.days[T]=Object.assign({},day(T),{kg:v});P.kg=v;saveP();$('kgIn').value=v;saveLocal();render()};
+$('kgIn').addEventListener('change',e=>{const v=num(e.target.value);if(v>=30&&v<=300)setKg(v);else fillKg()});
+const base=()=>{const v=num($('kgIn').value);return v>0?v:(lastKg(T)??P.kg??70)};
+$('kgMinus').addEventListener('click',()=>setKg(base()-.1));
+$('kgPlus').addEventListener('click',()=>setKg(base()+.1));
+fillKg();
 }
 </script>
 </body>
