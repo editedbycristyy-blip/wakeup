@@ -180,6 +180,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;heigh
 input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12);box-shadow:0 0 0 8px color-mix(in srgb,var(--acc) 30%,transparent),0 4px 14px rgba(0,0,0,.4)}
 input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 35%,transparent),0 4px 12px rgba(0,0,0,.35)}
 .save{font-size:13px;color:var(--mute);text-align:center;margin:6px 0 0;min-height:20px}
+.chip{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 76px);transform:translate(-50%,10px);opacity:0;pointer-events:none;z-index:15;background:var(--good);color:#04140d;font:700 14px Inter,sans-serif;padding:10px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:opacity .2s,transform .2s;white-space:nowrap}
+.chip.show{opacity:1;transform:translate(-50%,0)}
+.chip.err{background:#e0434b;color:#fff}
+.lastsave{font-size:13px;color:var(--mute);margin:-10px 0 14px}
 </style>
 </head>
 <body>
@@ -229,6 +233,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
   <section class="pg" id="p2" aria-label="Jurnal"><div class="in">
     <div class="jh"><button class="edbtn" id="editBtn">✎ Editează</button><p class="sub" id="noteDate">Azi</p></div>
     <h2 id="jTitle">Jurnalul zilei</h2>
+    <p class="lastsave" id="lastSave"></p>
     <div id="sliders"></div>
     <p class="save" id="save" aria-live="polite"></p>
     <div class="card backup"><h3>Backup</h3><p class="sub">Datele stau doar pe telefonul tău. Salvează din când în când un backup.</p>
@@ -241,6 +246,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
   <h3>Fundal pagina de start</h3>
   <div class="prow"><label for="wallIn">Alege o poză</label><button id="wallRm" hidden>Scoate poza</button></div>
 </div></div>
+<div class="chip" id="chip" role="status" aria-live="polite"></div>
 <nav class="nav" aria-label="Pagini">
   <button data-go="0">Progres</button><button data-go="1" class="on">Start</button><button data-go="2">Jurnal</button>
 </nav>
@@ -385,12 +391,17 @@ $('calNext').addEventListener('click',()=>{calM++;if(calM>11){calM=0;calY++}rend
 
 // storage: local + cloud
 let ref=null,timer=null;
-const saveLocal=()=>{try{localStorage.setItem('wakeup-log',JSON.stringify(S))}catch(e){}};
+const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+let chipT=null;const chip=(t,err)=>{const c=$('chip');c.textContent=t;c.classList.toggle('err',!!err);c.classList.add('show');clearTimeout(chipT);chipT=setTimeout(()=>c.classList.remove('show'),1400)};
+const saveLocal=(quiet)=>{try{S.saved=Date.now();localStorage.setItem('wakeup-log',JSON.stringify(S));
+    const back=JSON.parse(localStorage.getItem('wakeup-log'));if(!back||JSON.stringify(back.days[T]||{})!==JSON.stringify(S.days[T]||{}))throw 0;
+    $('lastSave').textContent='Salvat automat pe telefon · ultima dată la '+hm(new Date());if(!quiet)chip('✓ Salvat');return true}
+  catch(e){$('lastSave').textContent='Nu s-a putut salva. Verifică dacă Safari e în modul privat.';if(!quiet)chip('Nu s-a salvat',true);return false}};
 const push=async()=>{saveLocal();if(!ref){$('save').textContent='Salvat ✓';return}
   try{await ref.set(S);$('save').textContent='Salvat ✓'}catch(e){$('save').textContent='Salvat pe telefon (fără sincronizare)'}};
 $('sliders').addEventListener('input',e=>{const el=e.target;if(el.type!=='range')return;const m=M.find(x=>'s-'+x.k===el.id);if(!m)return;
   S.days[T]=Object.assign({},day(T),{[m.k]:+el.value});paint(m);render();
-  saveLocal();$('save').textContent='Salvat automat ✓';
+  saveLocal();
 });
 // editor
 const UN=[{u:'h',n:'Ore',step:.25},{u:'',n:'Număr',step:1},{u:' L',n:'Litri',step:.25}];
@@ -447,7 +458,10 @@ $('bkIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.f
     if(typeof o.wall==='string'&&o.wall.startsWith('data:image/')){setWall(o.wall);storeWall(o.wall)}
     fillSliders();render();$('save').textContent='Backup importat ✓'}catch(err){$('save').textContent='Fișierul nu e un backup valid'}
   e.target.value=''});
-const flush=()=>saveLocal();
+const flush=()=>saveLocal(true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&key(new Date())!==T)location.reload()});
+setInterval(()=>{if(key(new Date())!==T&&document.visibilityState==='visible'){saveLocal(true);location.reload()}},60000);
+if(S.saved){$('lastSave').textContent='Salvat automat pe telefon · ultima dată la '+hm(new Date(S.saved))}else{$('lastSave').textContent='Se salvează automat când miști un slider.'}
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
