@@ -57,6 +57,32 @@
 .kgspark{display:flex;align-items:flex-end;gap:3px;height:48px;margin-top:10px}
 .kgspark i{flex:1;border-radius:3px 3px 1px 1px;background:color-mix(in srgb,var(--acc2) 55%,transparent);min-height:3px}
 .kgspark i:last-child{background:var(--acc)}
+/* weekly summary */
+.wsh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}.wsh h3{margin:0}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--mute);font:600 13px Inter,sans-serif;border-radius:999px;min-height:36px;padding:0 12px;cursor:pointer}
+.seg button.on{background:var(--acc);color:#fff}
+.wsk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 4px;text-align:center}
+.wsk .num{display:block;font-size:20px}.wsk small{font-size:12px;color:var(--mute);line-height:1.2;display:block}
+.wsum h4{font-size:14px;margin:14px 0 6px}
+.wl{margin:0;padding:0;list-style:none}.wl li{position:relative;padding:6px 0 6px 18px;font-size:14px;border-top:1px solid var(--line)}
+.wl li:first-child{border-top:0}
+.wl li::before{content:'';position:absolute;left:2px;top:13px;width:8px;height:8px;border-radius:50%}
+.wl.good li::before{background:var(--good)}.wl.bad li::before{background:var(--acc2)}
+@media(max-width:380px){.wsk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* weight table */
+.kgsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.kgsum small{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.kgsum .num{font-size:24px}
+.kgg{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 8px;min-height:40px}
+.kgg input{width:100%;border:0;background:transparent;color:var(--ink);font:800 20px Archivo,Inter,sans-serif;min-height:38px;-moz-appearance:textfield}
+.kgg input::-webkit-outer-spin-button,.kgg input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.kgtrack{margin:4px 0 6px}
+.kgt{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
+.kgt th{font-size:12px;color:var(--mute);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+.kgt th:first-child,.kgt td:first-child{text-align:left}
+.kgt td{text-align:right;padding:8px 4px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+.kgt td.up{color:var(--good)}.kgt td.dn{color:#e0434b}
 /* settings */
 .setbtn{left:max(16px,env(safe-area-inset-left));right:auto;width:44px;padding:0;justify-content:center}
 .setbtn svg{width:20px;height:20px}
@@ -221,6 +247,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
   <p class="sub">Bun venit</p><h2 id="onbT">Hai să facem cunoștință</h2>
   <label class="fld">Cum te cheamă?<input id="onbName" maxlength="24" autocomplete="given-name" placeholder="ex. Cristy"></label>
   <label class="fld">Câte kilograme ai acum?<span class="ein"><input id="onbKg" type="number" inputmode="decimal" step="0.1" min="30" max="300" placeholder="ex. 75"><em>kg</em></span></label>
+  <label class="fld">Ce greutate vrei să ai? <span style="font-weight:400">(opțional)</span><span class="ein"><input id="onbGoal" type="number" inputmode="decimal" step="0.1" min="30" max="300" placeholder="ex. 72"><em>kg</em></span></label>
   <p class="onb-err" id="onbErr" aria-live="polite"></p>
   <button class="addbtn" type="submit">Începe</button>
 </form></div>
@@ -236,9 +263,12 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
       </svg>
       <div class="ringtxt"><p class="big" id="ringMsg">Hai să începem ziua.</p><p class="sub">Scorul zilei, din toate obiectivele</p></div>
     </div>
+    <div class="card wsum"><div class="wsh"><h3>Rezumatul săptămânii</h3><div class="seg" id="wsSeg"><button data-w="-1">Trecută</button><button data-w="0">Asta</button></div></div>
+      <p class="sub" id="wsRange"></p><div class="wsk" id="wsKpi"></div>
+      <h4>Ce ai făcut bine</h4><ul class="wl good" id="wsGood"></ul>
+      <h4>Ce poți îmbunătăți</h4><ul class="wl bad" id="wsBad"></ul></div>
     <div class="card"><h3>Obiectivele de azi</h3><div id="bars"></div><p class="rule">Sub o treime din obiectiv îți scade scorul. Telefonul: sub 3h adaugă, 3h e neutru, peste 3h scade.</p></div>
     <div class="card"><h3>Ultimele 7 zile</h3><div class="week" id="week"></div></div>
-    <div class="card kgprog" id="kgProg"><h3>Greutate</h3><div class="kgrow"><span class="num" id="kgNow">–</span><span class="sub" id="kgDiff"></span></div><div class="kgspark" id="kgSpark"></div></div>
     <div class="card"><div class="stats">
       <div><span class="num" id="stStreak">0</span><small>zile la rând peste 70%</small></div>
       <div><span class="num" id="stGym">0h</span><small>sală în 7 zile</small></div>
@@ -250,6 +280,13 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
       <div class="calgrid" id="calGrid"></div>
       <div class="legend"><span><i style="background:var(--line)"></i>nimic</span><span><i class="l1"></i>&lt;40%</span><span><i class="l2"></i>40–69%</span><span><i class="l3"></i>70%+</span></div>
       <div id="calDay" class="calday"></div>
+    </div>
+    <div class="card kgtab"><h3>Greutate și obiectiv</h3>
+      <div class="kgsum"><div><small>Start</small><span class="num" id="kgStart">–</span></div><div><small>Acum</small><span class="num" id="kgNow">–</span></div><div><small>Obiectiv</small><span class="ein kgg"><input id="kgGoal" type="number" inputmode="decimal" step="0.1" min="30" max="300" placeholder="–" aria-label="Greutate țintă"><em>kg</em></span></div></div>
+      <div class="track kgtrack"><div class="fill" id="kgGoalFill" style="width:0%"></div></div>
+      <p class="sub" id="kgGoalTxt"></p>
+      <div class="kgspark" id="kgSpark"></div>
+      <div class="scroll"><table class="kgt"><thead><tr><th>Data</th><th>Kg</th><th>Schimbare</th><th>Până la obiectiv</th></tr></thead><tbody id="kgRows"></tbody></table></div>
     </div>
   </div></section>
 
@@ -272,7 +309,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
     <div class="jh"><button class="edbtn" id="editBtn">✎ Editează</button><p class="sub" id="noteDate">Azi</p></div>
     <h2 id="jTitle">Jurnalul zilei</h2>
     <p class="lastsave" id="lastSave"></p>
-    <div class="sl kgcard" id="kgCard"><div class="top"><label for="kgIn">Greutate azi</label><span class="sub" id="kgPrev"></span></div>
+    <div class="sl kgcard" id="kgCard"><div class="top"><label for="kgIn">Greutate</label><span class="sub" id="kgPrev"></span></div>
       <div class="kgctl"><button type="button" class="kgb" id="kgMinus" aria-label="Scade 0,1 kg">−</button><span class="ein kgbox"><input id="kgIn" type="number" inputmode="decimal" step="0.1" min="30" max="300" placeholder="–"><em>kg</em></span><button type="button" class="kgb" id="kgPlus" aria-label="Crește 0,1 kg">+</button></div></div>
     <div id="sliders"></div>
     <p class="save" id="save" aria-live="polite"></p>
@@ -412,18 +449,61 @@ const render=()=>{
   $('stStreak').textContent=st;
   const sum=k=>days.reduce((a,x)=>a+(+day(key(x))[k]||0),0);
   $('stGym').textContent=+sum('gym').toFixed(1)+'h';$('stEdit').textContent=+sum('edit').toFixed(1)+'h';
-  renderKg();
+  renderKg();renderWeek();
   renderCal();
 };
 function renderKg(){const ks=Object.keys(S.days).filter(k=>k<=T&&S.days[k].kg!=null).sort();
-  if(!ks.length){$('kgNow').textContent='–';$('kgDiff').textContent='Pune-ți greutatea în Jurnal.';$('kgSpark').innerHTML='';return}
-  const cur=S.days[ks[ks.length-1]].kg,first=S.days[ks[0]].kg;
-  const wk=new Date();wk.setDate(wk.getDate()-7);const wkk=key(wk);const prev=ks.filter(k=>k<=wkk);const pw=prev.length?S.days[prev[prev.length-1]].kg:null;
-  const f=d=>(d>0?'+':'')+(Math.round(d*10)/10)+' kg';
-  $('kgNow').textContent=cur+' kg';
-  $('kgDiff').textContent=[pw!=null?f(cur-pw)+' față de acum o săptămână':'',ks.length>1?f(cur-first)+' de la început':''].filter(Boolean).join(' · ')||'Prima înregistrare';
+  const g=P.goal;if(document.activeElement!==$('kgGoal'))$('kgGoal').value=g??'';
+  const f1=v=>String(Math.round(v*10)/10),sg=d=>(d>0?'+':d<0?'−':'±')+f1(Math.abs(d));
+  if(!ks.length){['kgStart','kgNow'].forEach(i=>$(i).textContent='–');$('kgGoalTxt').textContent='Pune-ți greutatea în Jurnal când te cântărești.';$('kgGoalFill').style.width='0%';$('kgSpark').innerHTML='';$('kgRows').innerHTML='';return}
+  const first=S.days[ks[0]].kg,cur=S.days[ks[ks.length-1]].kg;
+  $('kgStart').textContent=f1(first);$('kgNow').textContent=f1(cur);
+  if(g!=null){const left=cur-g;let pct=first===g?1:(first-cur)/(first-g);pct=Math.max(0,Math.min(1,pct));
+    $('kgGoalFill').style.width=Math.round(pct*100)+'%';$('kgGoalFill').classList.toggle('ok',Math.abs(left)<.05||pct>=1);
+    $('kgGoalTxt').textContent=Math.abs(left)<.05||pct>=1?'Obiectiv atins. Respect.':'Mai ai '+f1(Math.abs(left))+' kg până la '+f1(g)+' kg · '+Math.round(pct*100)+'% din drum'}
+  else{$('kgGoalFill').style.width='0%';$('kgGoalTxt').textContent='Setează-ți o greutate țintă mai sus.'}
   const last=ks.slice(-30).map(k=>S.days[k].kg),mn=Math.min(...last),mx=Math.max(...last),rg=mx-mn||1;
-  $('kgSpark').innerHTML=last.length>1?last.map(v=>`<i style="height:${Math.round(15+85*(v-mn)/rg)}%"></i>`).join(''):''}
+  $('kgSpark').innerHTML=last.length>1?last.map(v=>`<i style="height:${Math.round(15+85*(v-mn)/rg)}%"></i>`).join(''):'';
+  const rows=ks.slice(-15).reverse();
+  $('kgRows').innerHTML=rows.map((k,i)=>{const v=S.days[k].kg,pi=ks.indexOf(k),pv=pi>0?S.days[ks[pi-1]].kg:null,d=pv!=null?v-pv:null;
+    const dt=new Date(k+'T12:00').toLocaleDateString('ro-RO',{day:'numeric',month:'short'});
+    return `<tr><td>${dt}</td><td>${f1(v)}</td><td class="${d==null?'':(g!=null?((g<first)===(d<0)&&d!==0?'up':d!==0?'dn':''):'')}">${d==null?'–':sg(d)}</td><td>${g!=null?f1(Math.abs(v-g))+' kg':'–'}</td></tr>`}).join('')}
+// weekly summary
+let wOff=null;
+const mon=d=>{const x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+function weekKeys(off){const st=mon(new Date());st.setDate(st.getDate()+off*7);const a=[];for(let i=0;i<7;i++){const x=new Date(st);x.setDate(st.getDate()+i);const k=key(x);if(k<=T)a.push(k)}return a}
+const logged=ks=>ks.filter(k=>M.some(m=>day(k)[m.k]!=null));
+function renderWeek(){
+  if(wOff===null)wOff=logged(weekKeys(-1)).length?-1:0;
+  document.querySelectorAll('#wsSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.w===wOff));
+  const all=weekKeys(wOff),L=logged(all),f1=v=>String(Math.round(v*10)/10);
+  const d0=new Date(mon(new Date()));d0.setDate(d0.getDate()+wOff*7);const d1=new Date(d0);d1.setDate(d0.getDate()+6);
+  const fd=d=>d.toLocaleDateString('ro-RO',{day:'numeric',month:'short'});
+  $('wsRange').textContent=fd(d0)+' – '+fd(d1)+(wOff===0?' · până acum':'');
+  if(!L.length){$('wsKpi').innerHTML='';$('wsGood').innerHTML='<li>Nimic notat în săptămâna asta încă.</li>';$('wsBad').innerHTML='<li>Începe din Jurnal. Durează 30 de secunde.</li>';return}
+  const avg=Math.round(L.reduce((a,k)=>a+score(k),0)/L.length);
+  const pl=logged(weekKeys(wOff-1)),pavg=pl.length?Math.round(pl.reduce((a,k)=>a+score(k),0)/pl.length):null;
+  const best=L.reduce((a,k)=>score(k)>score(a)?k:a,L[0]);
+  $('wsKpi').innerHTML=[[avg+'%','scor mediu'],[L.length+'/'+(wOff===0?all.length:7),'zile notate'],[new Date(best+'T12:00').toLocaleDateString('ro-RO',{weekday:'short'}),'cea mai bună zi'],[pavg==null?'–':(avg-pavg>=0?'+':'−')+Math.abs(avg-pavg),'față de săpt. trecută']].map(([a,b])=>`<div><span class="num">${a}</span><small>${b}</small></div>`).join('');
+  const st=M.map(m=>{if(m.weekly){const tot=all.reduce((a,k)=>a+(+day(k)[m.k]||0),0);return{m,weekly:1,tot,rate:tot/m.goal}}
+    const vs=L.map(k=>day(k)[m.k]).filter(v=>!(m.low&&v==null)).map(v=>+v||0);if(!vs.length)return{m,rate:m.low?1:0,n:0,avg:0,hit:0,tot:0};
+    const hit=vs.filter(v=>m.low?v<=m.goal:v>=m.goal).length,avgv=vs.reduce((a,b)=>a+b,0)/vs.length;return{m,n:vs.length,hit,avg:avgv,tot:vs.reduce((a,b)=>a+b,0),rate:hit/vs.length}});
+  const good=[],bad=[];
+  st.forEach(x=>{const m=x.m,u=m.u;
+    if(x.weekly){if(x.rate>=1)good.push(`<b>${esc(m.n)}</b>: ${x.tot} din ${m.goal}, obiectiv atins.`);
+      else bad.push({r:x.rate,t:`<b>${esc(m.n)}</b>: ${x.tot} din ${m.goal}. Pune-ți ${m.goal-x.tot>1?'zile fixe':'o zi fixă'} în calendar pentru ${f1(m.goal-x.tot)} în plus.`});return}
+    if(!x.n)return;
+    if(m.low){const over=x.n-x.hit;if(over===0)good.push(`<b>${esc(m.n)}</b>: sub ${m.goal}${u} în toate zilele (medie ${f1(x.avg)}${u}).`);
+      else bad.push({r:x.rate,t:`<b>${esc(m.n)}</b>: peste ${m.goal}${u} în ${over} ${over===1?'zi':'zile'}, medie ${f1(x.avg)}${u}. Pune o limită de aplicații din Setări → Timp de utilizare.`});return}
+    if(x.rate>=.7)good.push(`<b>${esc(m.n)}</b>: atins în ${x.hit} din ${x.n} zile${u==='h'?', '+f1(x.tot)+'h în total':''}.`);
+    else if(x.rate<.5){const need=m.goal-x.avg;let tip=u==='h'?`Adaugă cam ${Math.max(10,Math.round(need*60/5)*5)} min pe zi.`:u===' L'?`Ține o sticlă lângă tine, încă ${f1(need)} L pe zi.`:`Țintește ${m.goal} în cel puțin 5 zile.`;
+      bad.push({r:x.rate,t:`<b>${esc(m.n)}</b>: medie ${f1(x.avg)}${u} din ${m.goal}${u}, atins în ${x.hit}/${x.n} zile. ${tip}`})}});
+  const D=wOff===0?all.length:7;
+  if(L.length<D-1)bad.push({r:-1,t:`<b>Consecvență</b>: ai notat ${L.length} din ${D} zile. Notează seara, înainte de somn.`});
+  bad.sort((a,b)=>a.r-b.r);
+  $('wsGood').innerHTML=(good.length?good.slice(0,5):['Încă nimic peste 70%. Alege un singur obiectiv și atinge-l 5 zile.']).map(t=>`<li>${t}</li>`).join('');
+  $('wsBad').innerHTML=(bad.length?bad.slice(0,3).map(x=>x.t):['Nimic important. Ține ritmul.']).map(t=>`<li>${t}</li>`).join('')}
+$('wsSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wOff=+b.dataset.w;renderWeek()});
 
 // calendar
 let calY=now.getFullYear(),calM=now.getMonth(),calSel=T;
@@ -529,15 +609,20 @@ setTimeout(()=>{$('splash').classList.add('out');if(!P.name)showOnb()},1700);
 $('onbForm').addEventListener('submit',e=>{e.preventDefault();const n=$('onbName').value.trim(),k=num($('onbKg').value);
   if(!n){$('onbErr').textContent='Scrie-ți numele.';return}
   if(!(k>=30&&k<=300)){$('onbErr').textContent='Pune greutatea în kg, între 30 și 300.';return}
-  P.name=n;P.kg=Math.round(k*10)/10;saveP();
+  P.name=n;P.kg=Math.round(k*10)/10;const gg=num($('onbGoal').value);if(gg>=30&&gg<=300)P.goal=Math.round(gg*10)/10;saveP();
   if(day(T).kg==null){S.days[T]=Object.assign({},day(T),{kg:P.kg});saveLocal(true)}
   $('onb').hidden=true;greet();$('setName').value=P.name;fillKg();render()});
 $('setName').value=P.name||'';
 $('setName').addEventListener('change',e=>{const v=e.target.value.trim();if(v){P.name=v;saveP();greet()}else e.target.value=P.name});
 // weight
 const lastKg=before=>{const ks=Object.keys(S.days).filter(k=>k<before&&S.days[k].kg!=null).sort();return ks.length?S.days[ks[ks.length-1]].kg:null};
-function fillKg(){const v=day(T).kg;$('kgIn').value=v!=null?v:'';const p=lastKg(T);$('kgPrev').textContent=p!=null?'ultima: '+p+' kg':''}
-const setKg=v=>{v=Math.round(v*10)/10;if(!(v>=30&&v<=300))return;S.days[T]=Object.assign({},day(T),{kg:v});P.kg=v;saveP();$('kgIn').value=v;saveLocal();render()};
+const ago=k=>{const n=Math.round((new Date(T+'T12:00')-new Date(k+'T12:00'))/864e5);return n===1?'ieri':'acum '+n+' zile'};
+function fillKg(){const v=day(T).kg;if(v!=null){$('kgIn').value=v;$('kgPrev').textContent='cântărit azi';return}
+  const ks=Object.keys(S.days).filter(k=>k<T&&S.days[k].kg!=null).sort();
+  if(ks.length){const k=ks[ks.length-1];$('kgIn').value=S.days[k].kg;$('kgPrev').textContent='ultima: '+ago(k)+' · nu trebuie zilnic'}
+  else{$('kgIn').value=P.kg??'';$('kgPrev').textContent='pune-o când te cântărești'}}
+const setKg=v=>{v=Math.round(v*10)/10;if(!(v>=30&&v<=300))return;S.days[T]=Object.assign({},day(T),{kg:v});P.kg=v;saveP();$('kgIn').value=v;$('kgPrev').textContent='cântărit azi';saveLocal();render()};
+$('kgGoal').addEventListener('change',e=>{const v=num(e.target.value);if(v>=30&&v<=300)P.goal=Math.round(v*10)/10;else if(e.target.value==='')delete P.goal;saveP();renderKg()});
 $('kgIn').addEventListener('change',e=>{const v=num(e.target.value);if(v>=30&&v<=300)setKg(v);else fillKg()});
 const base=()=>{const v=num($('kgIn').value);return v>0?v:(lastKg(T)??P.kg??70)};
 $('kgMinus').addEventListener('click',()=>setKg(base()-.1));
