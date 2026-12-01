@@ -127,7 +127,35 @@ h2{font-size:32px;line-height:1.05;margin:4px 0 18px}
 .wallbtn{position:absolute;top:calc(env(safe-area-inset-top) + 14px);right:max(16px,env(safe-area-inset-right));font:600 13px Inter,sans-serif;color:var(--ink);background:color-mix(in srgb,var(--card) 75%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;min-height:40px;padding:0 14px;display:inline-flex;align-items:center;cursor:pointer;z-index:2}
 .wallbtn[hidden]{display:none}
 .wallbtn.rm{right:auto;left:max(16px,env(safe-area-inset-left))}
-.home.has-wall{background:linear-gradient(180deg,rgba(10,8,14,.15) 0%,rgba(10,8,14,.1) 35%,rgba(10,8,14,.82) 78%),var(--wall) center 20%/cover no-repeat,#111;justify-content:flex-end;color:#fff}
+.home.has-wall{background:#0b0b0b;justify-content:flex-end;color:#fff;overflow:hidden}
+.home.has-wall::before{content:'';position:absolute;inset:0;background:var(--wall) center/cover no-repeat;filter:blur(var(--wb,0px)) brightness(var(--wd,1));transform:scale(var(--ws,1));z-index:0;pointer-events:none}
+.home.has-wall::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,14,.15) 0%,rgba(10,8,14,.1) 35%,rgba(10,8,14,.82) 78%);z-index:0;pointer-events:none}
+.home.has-wall>*{position:relative;z-index:1}
+.home.has-wall>.wallbtn{position:absolute;z-index:2}
+/* wallpaper editor */
+.wed{position:fixed;inset:0;z-index:30;background:#000;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 14px);color:#fff}
+.wed[hidden]{display:none}
+.wed-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.wed-top h2{margin:0;font-size:20px;color:#fff}
+.wed-top button{font:600 15px Inter,sans-serif;border:0;border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer;background:#1c1f26;color:#fff}
+.wed-top button.pri{background:var(--acc);color:#fff}
+.wed-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+.wed-frame{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 0 9999px rgba(0,0,0,.6);touch-action:none;cursor:grab}
+.wed-frame canvas{display:block;width:100%;height:100%}
+.wed-frame .grid{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent calc(33.33% - .5px),rgba(255,255,255,.35) 33.33%,transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.35) 66.66%,transparent calc(66.66% + .5px)),linear-gradient(180deg,transparent calc(33.33% - .5px),rgba(255,255,255,.35) 33.33%,transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.35) 66.66%,transparent calc(66.66% + .5px));opacity:0;transition:opacity .2s}
+.wed-frame.drag .grid{opacity:1}
+.wed-frame .ghost{position:absolute;left:0;right:0;bottom:12%;text-align:center;font:800 26px/1 Archivo,sans-serif;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6);pointer-events:none;opacity:.9}
+.wed-top,.wed-hint,.wed-ctl,.wed-row{position:relative;z-index:2}
+.wed-frame{z-index:1}
+.home.has-wall .period{color:color-mix(in srgb,var(--acc2) 75%,#fff)}
+.wed-hint{text-align:center;font-size:13px;color:#9aa0aa;margin:10px 0 6px}
+.wed-ctl{display:grid;gap:4px;max-width:520px;width:100%;margin:0 auto}
+.wed-ctl label{display:grid;grid-template-columns:92px minmax(0,1fr) 44px;align-items:center;gap:10px;font:600 14px Inter,sans-serif;color:#e6e8ec}
+.wed-ctl output{text-align:right;color:#9aa0aa;font-size:13px}
+.wed-ctl input[type=range]::-webkit-slider-runnable-track{height:6px;background:linear-gradient(90deg,var(--acc),var(--acc2) var(--p,0%),#2a2e36 var(--p,0%))}
+.wed-ctl input[type=range]::-webkit-slider-thumb{width:24px;height:24px;margin-top:-9px}
+.wed-row{display:flex;gap:8px;justify-content:center;margin-top:6px;flex-wrap:wrap}
+.wed-row button{font:600 13px Inter,sans-serif;border:1px solid #2a2e36;background:transparent;color:#e6e8ec;border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer}
 .home.has-wall .sun{display:none}
 .home.has-wall .date{color:rgba(255,255,255,.75)}
 .home.has-wall .line{color:rgba(255,255,255,.92)}
@@ -322,8 +350,19 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
   <h3>Profil</h3><div class="egrid"><label class="full">Numele tău<input id="setName" maxlength="24"></label></div>
   <h3>Temă</h3><div class="skins" id="skins"></div>
   <h3>Fundal pagina de start</h3>
-  <div class="prow"><label for="wallIn">Alege o poză</label><button id="wallRm" hidden>Scoate poza</button></div>
+  <div class="prow"><label for="wallIn">Alege o poză</label><button id="wallEdit" hidden>Editează poza</button><button id="wallRm" hidden>Scoate poza</button></div>
 </div></div>
+<div class="wed" id="wed" role="dialog" aria-modal="true" aria-labelledby="wedT" hidden>
+  <div class="wed-top"><button id="wedCancel">Anulează</button><h2 id="wedT">Fundal</h2><button class="pri" id="wedSave">Salvează</button></div>
+  <div class="wed-stage" id="wedStage"><div class="wed-frame" id="wedFrame"><canvas id="wedCv"></canvas><div class="grid"></div><div class="ghost" id="wedGhost">Good morning</div></div></div>
+  <p class="wed-hint">Trage cu degetul ca să încadrezi. Ciupește sau folosește Zoom pentru crop.</p>
+  <div class="wed-ctl">
+    <label>Zoom<input type="range" id="wZoom" min="1" max="4" step="0.01" value="1"><output id="oZoom">1×</output></label>
+    <label>Blur<input type="range" id="wBlur" min="0" max="24" step="1" value="0"><output id="oBlur">0</output></label>
+    <label>Luminozitate<input type="range" id="wDim" min="40" max="120" step="1" value="100"><output id="oDim">100%</output></label>
+  </div>
+  <div class="wed-row"><button id="wedReset">Resetează</button><button id="wedNew">Altă poză</button></div>
+</div>
 <div class="chip" id="chip" role="status" aria-live="polite"></div>
 <nav class="nav" aria-label="Pagini">
   <button data-go="0">Progres</button><button data-go="1" class="on">Start</button><button data-go="2">Jurnal</button>
@@ -397,17 +436,58 @@ $('setOpen').addEventListener('click',()=>{sheet.classList.add('open');$('setClo
 $('setClose').addEventListener('click',()=>sheet.classList.remove('open'));
 sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.classList.remove('open')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')sheet.classList.remove('open')});
-const setWall=u=>{if(u){home.style.setProperty('--wall',`url("${u}")`);home.classList.add('has-wall');$('wallRm').hidden=false}else{home.style.removeProperty('--wall');home.classList.remove('has-wall');$('wallRm').hidden=true}};
-try{setWall(localStorage.getItem('wakeup-wall'))}catch(e){}
-const storeWall=async u=>{try{u?localStorage.setItem('wakeup-wall',u):localStorage.removeItem('wakeup-wall')}catch(e){}
-  };
-$('wallIn').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
-  const img=new Image(),url=URL.createObjectURL(f);
-  img.onload=()=>{const s=Math.min(1,1200/Math.max(img.width,img.height)),c=document.createElement('canvas');
-    c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    const d=c.toDataURL('image/jpeg',.78);URL.revokeObjectURL(url);setWall(d);storeWall(d)};
-  img.src=url;e.target.value=''});
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch(e){return false}}};
+let FX={zoom:1,ox:0,oy:0,blur:0,dim:100};try{const v=JSON.parse(LS.get('wakeup-wall-fx'));if(v)FX=Object.assign(FX,v)}catch(e){}
+const applyFx=()=>{home.style.setProperty('--wb',FX.blur+'px');home.style.setProperty('--wd',FX.dim/100);home.style.setProperty('--ws',FX.blur?1+FX.blur/120:1)};
+const setWall=u=>{if(u){home.style.setProperty('--wall',`url("${u}")`);home.classList.add('has-wall');applyFx()}else{home.style.removeProperty('--wall');home.classList.remove('has-wall')}
+  $('wallRm').hidden=!u;$('wallEdit').hidden=!u||!LS.get('wakeup-wall-orig')};
+const storeWall=u=>{LS.set('wakeup-wall',u||null);if(!u){LS.set('wakeup-wall-orig',null);LS.set('wakeup-wall-fx',null)}};
+// editor
+const W={img:null,src:null,fx:null};let ptrs=new Map(),pinch=null;
+const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+const shrink=(img,max)=>{const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)};
+const frameAR=()=>home.clientWidth/home.clientHeight||390/844;
+function layoutFrame(){const st=$('wedStage'),ar=frameAR(),sw=st.clientWidth,sh=st.clientHeight;let w=sw,h=w/ar;if(h>sh){h=sh;w=h*ar}
+  const f=$('wedFrame');f.style.width=w+'px';f.style.height=h+'px';const cv=$('wedCv'),dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);drawEd()}
+function clampFx(Wd,Hd){const im=W.img,cover=Math.max(Wd/im.width,Hd/im.height)*W.fx.zoom,dw=im.width*cover,dh=im.height*cover;
+  const mx=(dw-Wd)/2/Wd,my=(dh-Hd)/2/Hd;W.fx.ox=Math.max(-mx,Math.min(mx,W.fx.ox));W.fx.oy=Math.max(-my,Math.min(my,W.fx.oy));return{dw,dh}}
+function paintTo(ctx,Wd,Hd){const{dw,dh}=clampFx(Wd,Hd);ctx.fillStyle='#000';ctx.fillRect(0,0,Wd,Hd);ctx.drawImage(W.img,Wd/2+W.fx.ox*Wd-dw/2,Hd/2+W.fx.oy*Hd-dh/2,dw,dh)}
+function drawEd(){if(!W.img)return;const cv=$('wedCv');paintTo(cv.getContext('2d'),cv.width,cv.height);
+  cv.style.filter=`blur(${W.fx.blur*cv.clientWidth/Math.max(1,home.clientWidth)}px) brightness(${W.fx.dim/100})`;
+  const set=(id,o,v,t,mn,mx)=>{$(id).value=v;$(id).style.setProperty('--p',(v-mn)/(mx-mn)*100+'%');$(o).textContent=t};
+  set('wZoom','oZoom',W.fx.zoom,(Math.round(W.fx.zoom*10)/10)+'×',1,4);set('wBlur','oBlur',W.fx.blur,W.fx.blur,0,24);set('wDim','oDim',W.fx.dim,W.fx.dim+'%',40,120)}
+async function openEditor(src,fx){try{W.img=await loadImg(src)}catch(e){chip('Nu am putut deschide poza',true);return}
+  W.src=src;W.fx=Object.assign({zoom:1,ox:0,oy:0,blur:0,dim:100},fx||{});
+  const g=G.find(x=>{const h=new Date().getHours(),hh=h<5?h+24:h;return hh>=x.from&&hh<x.to})||G[0];$('wedGhost').textContent=g.h;
+  $('wed').hidden=false;requestAnimationFrame(layoutFrame)}
+const closeEd=()=>{$('wed').hidden=true;W.img=null};
+addEventListener('resize',()=>{if(!$('wed').hidden)layoutFrame()});
+const fr=$('wedFrame');
+fr.addEventListener('pointerdown',e=>{fr.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});fr.classList.add('drag');
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:W.fx.zoom}}});
+fr.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)||!W.img)return;const p=ptrs.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size>=2&&pinch){const [a,b]=[...ptrs.values()];W.fx.zoom=Math.max(1,Math.min(4,pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d))}
+  else{W.fx.ox+=dx/fr.clientWidth;W.fx.oy+=dy/fr.clientHeight}drawEd()});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size)fr.classList.remove('drag')};
+fr.addEventListener('pointerup',up);fr.addEventListener('pointercancel',up);
+fr.addEventListener('wheel',e=>{e.preventDefault();W.fx.zoom=Math.max(1,Math.min(4,W.fx.zoom*(e.deltaY<0?1.06:1/1.06)));drawEd()},{passive:false});
+$('wZoom').addEventListener('input',e=>{W.fx.zoom=+e.target.value;drawEd()});
+$('wBlur').addEventListener('input',e=>{W.fx.blur=+e.target.value;drawEd()});
+$('wDim').addEventListener('input',e=>{W.fx.dim=+e.target.value;drawEd()});
+$('wedReset').addEventListener('click',()=>{W.fx={zoom:1,ox:0,oy:0,blur:0,dim:100};drawEd()});
+$('wedNew').addEventListener('click',()=>$('wallIn').click());
+$('wedCancel').addEventListener('click',closeEd);
+$('wedSave').addEventListener('click',()=>{if(!W.img)return;const ar=frameAR(),H=Math.min(1600,Math.round(home.clientHeight*2)),Wd=Math.round(H*ar);
+  const c=document.createElement('canvas');c.width=Wd;c.height=H;paintTo(c.getContext('2d'),Wd,H);const out=c.toDataURL('image/jpeg',.82);
+  FX={blur:W.fx.blur,dim:W.fx.dim,zoom:W.fx.zoom,ox:W.fx.ox,oy:W.fx.oy};
+  LS.set('wakeup-wall-orig',null);const okO=LS.set('wakeup-wall-orig',W.src),okW=LS.set('wakeup-wall',out);LS.set('wakeup-wall-fx',JSON.stringify(FX));
+  if(!okW){chip('Poza e prea mare pentru telefon',true);return}
+  setWall(out);closeEd();chip(okO?'✓ Fundal salvat':'✓ Salvat (fără opțiunea de re-editare)')});
+$('wallIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  const url=URL.createObjectURL(f);try{const img=await loadImg(url);const src=shrink(img,1600);URL.revokeObjectURL(url);sheet.classList.remove('open');openEditor(src)}catch(err){chip('Nu am putut deschide poza',true)}});
+$('wallEdit').addEventListener('click',()=>{const o=LS.get('wakeup-wall-orig');if(o){sheet.classList.remove('open');openEditor(o,FX)}});
 $('wallRm').addEventListener('click',()=>{setWall(null);storeWall(null)});
+setWall(LS.get('wakeup-wall'));
 
 $('noteDate').textContent='Azi, '+now.toLocaleDateString('ro-RO',{day:'numeric',month:'long'});
 
@@ -584,12 +664,14 @@ let cur=1;
 pager.addEventListener('scroll',()=>{const i=Math.round(pager.scrollLeft/pager.clientWidth);cur=i;btns.forEach((b,j)=>b.classList.toggle('on',i===j))},{passive:true});
 document.addEventListener('keydown',e=>{const i=Math.round(pager.scrollLeft/pager.clientWidth);if(e.key==='ArrowLeft')go(Math.max(0,i-1),true);if(e.key==='ArrowRight')go(Math.min(2,i+1),true)});
 $('bkOut').addEventListener('click',()=>{let w=null;try{w=localStorage.getItem('wakeup-wall')}catch(e){}
-  const blob=new Blob([JSON.stringify({log:S,wall:w})],{type:'application/json'}),a=document.createElement('a');
+  const blob=new Blob([JSON.stringify({log:S,wall:w,wallOrig:LS.get('wakeup-wall-orig'),wallFx:FX,profile:P,metrics:M})],{type:'application/json'}),a=document.createElement('a');
   a.href=URL.createObjectURL(blob);a.download='wakeup-backup-'+T+'.json';document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);$('save').textContent='Backup exportat'});
 $('bkIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
   try{const o=JSON.parse(await f.text());if(o.log&&o.log.days){for(const k in o.log.days)S.days[k]=Object.assign({},o.log.days[k],S.days[k]||{});saveLocal()}
-    if(typeof o.wall==='string'&&o.wall.startsWith('data:image/')){setWall(o.wall);storeWall(o.wall)}
+    if(typeof o.wall==='string'&&o.wall.startsWith('data:image/')){storeWall(o.wall);if(typeof o.wallOrig==='string'&&o.wallOrig.startsWith('data:image/'))LS.set('wakeup-wall-orig',o.wallOrig);if(o.wallFx&&typeof o.wallFx==='object'){FX=Object.assign(FX,o.wallFx);LS.set('wakeup-wall-fx',JSON.stringify(FX))}setWall(o.wall)}
+    if(o.profile&&typeof o.profile==='object'&&!P.name){P=Object.assign(P,o.profile);saveP();greet()}
+    if(Array.isArray(o.metrics)&&o.metrics.every(m=>m&&m.k&&m.n&&m.goal>0&&m.max>0)){M=o.metrics;saveM();buildSliders()}
     fillSliders();render();$('save').textContent='Backup importat ✓'}catch(err){$('save').textContent='Fișierul nu e un backup valid'}
   e.target.value=''});
 const flush=()=>saveLocal(true);
