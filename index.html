@@ -134,6 +134,23 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-of
 .calday .rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;margin-top:6px}
 .calday .rows span{display:flex;justify-content:space-between;gap:8px}
 .calday .rows em{font-style:normal;color:var(--mute);white-space:nowrap}
+/* editor */
+.jh{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.edbtn{font:600 14px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer;flex:none}
+.edbtn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.sl.ed .edtop{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.ename{flex:1;font:700 17px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 12px}
+.minus{flex:none;min-width:44px;height:44px;border-radius:12px;border:1px solid color-mix(in srgb,#e0434b 50%,var(--line));background:transparent;color:#e0434b;font:700 22px Inter,sans-serif;cursor:pointer;padding:0 10px}
+.minus.sure{background:#e0434b;color:#fff;font-size:14px}
+.egrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.egrid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);font-weight:600}
+.egrid .full{grid-column:1/-1}
+.egrid input,.egrid select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 12px;width:100%}
+.ein{display:flex;align-items:center;gap:8px}.ein em{font-style:normal;color:var(--mute);font-size:14px;flex:none}
+.sl.add h3{margin:0 0 10px;font-size:15px}
+.addbtn{margin-top:12px;width:100%;min-height:46px;border:0;border-radius:14px;background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;font:700 15px Inter,sans-serif;cursor:pointer}
+.reset{display:block;margin:6px auto 0;background:none;border:0;color:var(--mute);font:600 13px Inter,sans-serif;text-decoration:underline;min-height:44px;cursor:pointer}
+.reset.sure{color:#e0434b}
 /* backup */
 .backup{margin-top:16px}.brow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .brow button,.brow label{font:600 14px Inter,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 16px;display:inline-flex;align-items:center;cursor:pointer}
@@ -210,8 +227,8 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
   </section>
 
   <section class="pg" id="p2" aria-label="Jurnal"><div class="in">
-    <p class="sub" id="noteDate">Azi</p>
-    <h2>Jurnalul zilei</h2>
+    <div class="jh"><button class="edbtn" id="editBtn">✎ Editează</button><p class="sub" id="noteDate">Azi</p></div>
+    <h2 id="jTitle">Jurnalul zilei</h2>
     <div id="sliders"></div>
     <p class="save" id="save" aria-live="polite"></p>
     <div class="card backup"><h3>Backup</h3><p class="sub">Datele stau doar pe telefonul tău. Salvează din când în când un backup.</p>
@@ -229,7 +246,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
 </nav>
 <script>
 {
-const M=[
+const DEF=[
  {k:'gym',n:'Sală',u:'h',max:4,step:.25,goal:1,hint:'Ore la sală'},
  {k:'eat',n:'Mese',u:'',max:5,step:1,goal:3,hint:'Câte mese ai mâncat'},
  {k:'learn',n:'Învățat',u:'h',max:8,step:.25,goal:2,hint:'Ore de învățat'},
@@ -239,6 +256,9 @@ const M=[
  {k:'phone',n:'Timp pe telefon',u:'h',max:12,step:.25,goal:3,low:true,hint:'Din Setări → Timp de utilizare. 3h e neutru, peste îți scade scorul.'},
  {k:'clips',n:'Clipuri postate',u:'',max:5,step:1,goal:2,weekly:true,hint:'Clipuri postate azi'}
 ];
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+let M=(()=>{try{const v=JSON.parse(localStorage.getItem('wakeup-metrics'));if(Array.isArray(v)&&v.every(m=>m&&m.k&&m.n&&m.goal>0&&m.max>0))return v}catch(e){}return JSON.parse(JSON.stringify(DEF))})();
+const saveM=()=>{try{localStorage.setItem('wakeup-metrics',JSON.stringify(M))}catch(e){}};
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -247,7 +267,7 @@ let S={days:{}};
 try{const raw=localStorage.getItem('wakeup-log');if(raw)S=JSON.parse(raw)||S}catch(e){}
 if(!S.days)S.days={};
 const day=k=>S.days[k]||{};
-const fmt=(m,v)=>(m.step<1?(+v).toFixed(v%1?2:0).replace(/0$/,'').replace(/\.$/,''):String(v))+m.u;
+const fmt=(m,v)=>String(Math.round((+v||0)*100)/100)+m.u;
 const part=(m,v)=>{v=+v||0;if(m.low)return Math.max(-1,Math.min(1,(m.goal-v)/m.goal));return Math.min(1,1.5*v/m.goal-.5)};
 const wkSum=(k,f)=>{const d=new Date(k+'T12:00'),o=(d.getDay()+6)%7;let t=0;for(let i=0;i<=o;i++){const x=new Date(d);x.setDate(d.getDate()-i);t+=+(day(key(x))[f])||0}return t};
 const val=(m,k)=>m.weekly?wkSum(k,m.k):(day(k)[m.k]??0);
@@ -306,20 +326,23 @@ $('noteDate').textContent='Azi, '+now.toLocaleDateString('ro-RO',{day:'numeric',
 
 // sliders
 const ore=v=>{v=+v;const h=Math.floor(v),mi=Math.round((v-h)*60);const H=h===1?'1 oră':h+' ore';return mi?(h?H+' și ':'')+mi+' min':H};
-const tickStep=m=>m.k==='water'?.5:(m.max>8?1:m.step<1?.5:1);
+const tickStep=m=>m.u===' L'?.5:(m.max>8?1:m.step<1?.5:1);
 const ticksHTML=m=>{const st=tickStep(m),n=Math.round(m.max/st);let h='';
   for(let i=0;i<=n;i++){const v=i*st,x=v/m.max*100,maj=Number.isInteger(v)&&(m.max<=6||v%2===0);
     h+=`<i class="${v===m.goal?'goal':maj?'maj':''}" data-v="${v}" style="left:${x}%"></i>`}
   const lab=(v,c)=>`<b class="${c||''}" style="left:${v/m.max*100}%">${v}${m.u.trim()}</b>`;
   const gx=m.goal/m.max;h+=lab(0)+(gx>.12&&gx<.88?lab(m.goal,'g'):'')+lab(m.max);return h};
-$('sliders').innerHTML=M.map(m=>`<div class="sl"><div class="top"><label for="s-${m.k}">${m.n}<span class="pct" id="c-${m.k}"></span></label><div class="val"><output id="o-${m.k}"></output>${m.u==='h'?`<span class="hr" id="h-${m.k}"></span>`:''}</div></div><div class="rng"><input type="range" id="s-${m.k}" min="0" max="${m.max}" step="${m.step}" value="0"><div class="ticks" aria-hidden="true">${ticksHTML(m)}</div></div><p class="hint">${m.hint} · ${m.low?'neutru la ':'obiectiv '}${fmt(m,m.goal)}${m.weekly?' pe săptămână':''}</p></div>`).join('');
+let editing=false;
+const buildSliders=()=>{if(editing)return buildEditor();
+  $('sliders').innerHTML=M.map(m=>`<div class="sl"><div class="top"><label for="s-${m.k}">${esc(m.n)}<span class="pct" id="c-${m.k}"></span></label><div class="val"><output id="o-${m.k}"></output>${m.u==='h'?`<span class="hr" id="h-${m.k}"></span>`:''}</div></div><div class="rng"><input type="range" id="s-${m.k}" min="0" max="${m.max}" step="${m.step}" value="0"><div class="ticks" aria-hidden="true">${ticksHTML(m)}</div></div><p class="hint">${m.hint?esc(m.hint)+' · ':''}${m.low?'neutru la ':'obiectiv '}${fmt(m,m.goal)}${m.weekly?' pe săptămână':''}</p></div>`).join('');
+  fillSliders()};
 const paint=m=>{const el=$('s-'+m.k),v=+el.value;el.style.setProperty('--p',v/m.max*100+'%');$('o-'+m.k).textContent=fmt(m,v);
   if(m.u==='h')$('h-'+m.k).textContent=ore(v);
   el.parentNode.querySelectorAll('.ticks i').forEach(t=>t.classList.toggle('on',+t.dataset.v<=v&&!t.classList.contains('goal')));
   const c=$('c-'+m.k);if(m.weekly){c.textContent='';return}
   const p=part(m,v);c.className='pct'+(p>=1&&!m.low?' ok':p<0?' neg':m.low&&p>0?' ok':'');
   c.textContent=m.low?(v>m.goal?'scade scorul':v===m.goal?'neutru':v>0?'bine':''):(v>=m.goal?'obiectiv atins':v>0?Math.round(v/m.goal*100)+'%':'')};
-const fillSliders=()=>{const d=day(T);M.forEach(m=>{$('s-'+m.k).value=d[m.k]??0;paint(m)})};
+const fillSliders=()=>{if(editing)return;const d=day(T);M.forEach(m=>{$('s-'+m.k).value=d[m.k]??0;paint(m)})};
 
 // progress
 const render=()=>{
@@ -327,12 +350,12 @@ const render=()=>{
   $('ringArc').style.strokeDashoffset=314.16*(1-sc/100);
   $('ringNum').textContent=sc+'%';
   $('ringMsg').textContent=sc>=90?'Zi perfectă. Respect.':sc>=70?'Foarte bine, mai ai puțin.':sc>=40?'E pe drum bun.':'Hai să începem ziua.';
-  $('homeScore').textContent=sc+'%';$('homeWater').textContent=fmt(M[4],d.water??0);$('homeSleep').textContent=fmt(M[5],d.sleep??0);
+  $('homeScore').textContent=sc+'%';[['water','homeWater'],['sleep','homeSleep']].forEach(([k,id])=>{const m=M.find(x=>x.k===k),el=$(id);el.parentNode.hidden=!m;if(m){el.parentNode.firstChild.textContent=m.n+' ';el.textContent=fmt(m,d[k]??0)}});
   $('bars').innerHTML=M.map(m=>{const v=val(m,T),p=part(m,v);
     const w=m.low?Math.min(v/m.max*100,100):Math.max(0,Math.min(v/m.goal,1)*100);
     const cls=p>=1&&!m.low?' ok':p<0?' bad':m.low&&p>0?' ok':'';
     const tag=p<0?(m.low?' · scade scorul':' · sub obiectiv'):m.low&&v>0&&p===0?' · neutru':'';
-    return `<div class="bar"><div class="top"><span>${m.n}<small class="tag${p<0?' neg':''}">${tag}</small></span><span>${fmt(m,v)} / ${m.low?'neutru la ':''}${fmt(m,m.goal)}${m.weekly?' pe săpt.':''}</span></div><div class="track">${m.low?`<div class="mark" style="left:${m.goal/m.max*100}%"></div>`:''}<div class="fill${cls}" style="width:${Math.round(w)}%"></div></div></div>`}).join('');
+    return `<div class="bar"><div class="top"><span>${esc(m.n)}<small class="tag${p<0?' neg':''}">${tag}</small></span><span>${fmt(m,v)} / ${m.low?'neutru la ':''}${fmt(m,m.goal)}${m.weekly?' pe săpt.':''}</span></div><div class="track">${m.low?`<div class="mark" style="left:${m.goal/m.max*100}%"></div>`:''}<div class="fill${cls}" style="width:${Math.round(w)}%"></div></div></div>`}).join('');
   const days=[];for(let i=6;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);days.push(x)}
   $('week').innerHTML=days.map(x=>{const s=score(key(x));return `<div class="wk${key(x)===T?' now':''}"><span class="v">${s}</span><div class="col" style="height:${Math.max(s,3)}%"></div><small>${x.toLocaleDateString('ro-RO',{weekday:'short'}).slice(0,2)}</small></div>`}).join('');
   let st=0;for(let i=0;i<400;i++){const x=new Date();x.setDate(x.getDate()-i);const s=score(key(x));if(s>=70)st++;else if(i>0)break;}
@@ -354,7 +377,7 @@ function renderCal(){
   $('calGrid').innerHTML=h;
   const d=day(calSel),dt=new Date(calSel+'T12:00');
   $('calDay').innerHTML=`<div><b>${dt.toLocaleDateString('ro-RO',{weekday:'long',day:'numeric',month:'long'})}</b> · scor ${score(calSel)}%</div>`+
-    (M.some(m=>d[m.k]!=null)?`<div class="rows">${M.map(m=>`<span>${m.n}<em>${fmt(m,d[m.k]??0)}</em></span>`).join('')}</div>`:'<div class="sub" style="margin-top:4px">Nimic notat în ziua asta.</div>');
+    (M.some(m=>d[m.k]!=null)?`<div class="rows">${M.map(m=>`<span>${esc(m.n)}<em>${fmt(m,d[m.k]??0)}</em></span>`).join('')}</div>`:'<div class="sub" style="margin-top:4px">Nimic notat în ziua asta.</div>');
 }
 $('calGrid').addEventListener('click',e=>{const b=e.target.closest('.cd[data-k]');if(!b||b.disabled)return;calSel=b.dataset.k;renderCal()});
 $('calPrev').addEventListener('click',()=>{calM--;if(calM<0){calM=11;calY--}renderCal()});
@@ -365,10 +388,47 @@ let ref=null,timer=null;
 const saveLocal=()=>{try{localStorage.setItem('wakeup-log',JSON.stringify(S))}catch(e){}};
 const push=async()=>{saveLocal();if(!ref){$('save').textContent='Salvat ✓';return}
   try{await ref.set(S);$('save').textContent='Salvat ✓'}catch(e){$('save').textContent='Salvat pe telefon (fără sincronizare)'}};
-M.forEach(m=>$('s-'+m.k).addEventListener('input',e=>{
-  S.days[T]=Object.assign({},day(T),{[m.k]:+e.target.value});paint(m);render();
+$('sliders').addEventListener('input',e=>{const el=e.target;if(el.type!=='range')return;const m=M.find(x=>'s-'+x.k===el.id);if(!m)return;
+  S.days[T]=Object.assign({},day(T),{[m.k]:+el.value});paint(m);render();
   saveLocal();$('save').textContent='Salvat automat ✓';
-}));
+});
+// editor
+const UN=[{u:'h',n:'Ore',step:.25},{u:'',n:'Număr',step:1},{u:' L',n:'Litri',step:.25}];
+function buildEditor(){
+  $('sliders').innerHTML=M.map(m=>`<div class="sl ed" data-k="${esc(m.k)}">
+    <div class="edtop"><input class="ename" value="${esc(m.n)}" maxlength="28" aria-label="Nume"><button class="minus" aria-label="Scoate ${esc(m.n)}">−</button></div>
+    <div class="egrid"><label>Obiectiv${m.weekly?' / săpt.':''}<span class="ein"><input type="number" inputmode="decimal" class="egoal" min="0" step="${m.step}" value="${m.goal}"><em>${esc(m.u.trim()||'buc')}</em></span></label>
+    <label>Maxim<span class="ein"><input type="number" inputmode="decimal" class="emax" min="1" step="${m.step}" value="${m.max}"><em>${esc(m.u.trim()||'buc')}</em></span></label>
+    <label class="full">Tip<select class="etype"><option value=""${m.low?'':' selected'}>Mai mult = mai bine</option><option value="low"${m.low?' selected':''}>Mai puțin = mai bine (obiectivul e neutru)</option></select></label></div></div>`).join('')+
+  `<div class="sl add"><h3>Adaugă obiectiv</h3>
+    <div class="egrid"><label class="full">Nume<input id="nName" maxlength="28" placeholder="ex. Citit"></label>
+    <label>Unitate<select id="nUnit">${UN.map((x,i)=>`<option value="${i}">${x.n}</option>`).join('')}</select></label>
+    <label>Tip<select id="nType"><option value="">Mai mult = mai bine</option><option value="low">Mai puțin = mai bine</option></select></label>
+    <label>Obiectiv<input type="number" inputmode="decimal" id="nGoal" min="0" value="1"></label>
+    <label>Maxim<input type="number" inputmode="decimal" id="nMax" min="1" value="4"></label></div>
+    <button class="addbtn" id="nAdd">+ Adaugă</button><p class="sub" id="nMsg"></p></div>
+  <button class="reset" id="mReset">Resetează la obiectivele inițiale</button>`;
+}
+const num=v=>{v=parseFloat(String(v).replace(',','.'));return isFinite(v)?v:NaN};
+$('sliders').addEventListener('change',e=>{if(!editing)return;const c=e.target.closest('.sl.ed');if(!c)return;const m=M.find(x=>x.k===c.dataset.k);if(!m)return;
+  const t=e.target;
+  if(t.classList.contains('ename')){const v=t.value.trim();if(v)m.n=v;else t.value=m.n}
+  if(t.classList.contains('egoal')){const v=num(t.value);if(v>0){m.goal=v;if(m.max<v)m.max=v;c.querySelector('.emax').value=m.max}else t.value=m.goal}
+  if(t.classList.contains('emax')){const v=num(t.value);if(v>0&&v>=m.goal)m.max=v;t.value=m.max}
+  if(t.classList.contains('etype')){m.low=t.value==='low'||undefined}
+  m.hint='';saveM();render();$('save').textContent='Modificare salvată ✓'});
+$('sliders').addEventListener('click',e=>{if(!editing)return;const t=e.target;
+  if(t.classList.contains('minus')){const c=t.closest('.sl.ed');
+    if(!t.classList.contains('sure')){t.classList.add('sure');t.textContent='Scoate?';setTimeout(()=>{if(t.isConnected){t.classList.remove('sure');t.textContent='−'}},3000);return}
+    M=M.filter(x=>x.k!==c.dataset.k);saveM();buildEditor();render();$('save').textContent='Obiectiv scos. Datele vechi rămân salvate.';return}
+  if(t.id==='nAdd'){const n=$('nName').value.trim(),u=UN[+$('nUnit').value],g=num($('nGoal').value),mx=num($('nMax').value);
+    if(!n){$('nMsg').textContent='Scrie un nume.';return}if(!(g>0)||!(mx>=g)){$('nMsg').textContent='Obiectivul trebuie să fie peste 0, iar maximul cel puțin cât obiectivul.';return}
+    const m={k:'c'+Date.now().toString(36),n,u:u.u,max:mx,step:u.step,goal:g,hint:''};if($('nType').value==='low')m.low=true;
+    M.push(m);saveM();buildEditor();render();$('save').textContent='Adăugat: '+n;return}
+  if(t.id==='mReset'){if(!t.classList.contains('sure')){t.classList.add('sure');t.textContent='Sigur? Apasă din nou';return}
+    M=JSON.parse(JSON.stringify(DEF));saveM();buildEditor();render();$('save').textContent='Obiectivele inițiale au fost puse înapoi.'}});
+$('editBtn').addEventListener('click',()=>{editing=!editing;$('editBtn').innerHTML=editing?'✓ Gata':'✎ Editează';$('editBtn').classList.toggle('on',editing);
+  $('jTitle').textContent=editing?'Editează obiectivele':'Jurnalul zilei';$('save').textContent='';buildSliders()});
 
 
 // pager
@@ -393,7 +453,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 const ro=new ResizeObserver(()=>go(cur));ro.observe(pager);
 requestAnimationFrame(()=>go(1));
-fillSliders();render();
+buildSliders();render();
 }
 </script>
 </body>
