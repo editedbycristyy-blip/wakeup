@@ -112,17 +112,30 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-of
 .backup{margin-top:16px}.brow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .brow button,.brow label{font:600 14px Inter,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 16px;display:inline-flex;align-items:center;cursor:pointer}
 /* sliders */
-.sl{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px 10px;margin-bottom:12px}
-.sl .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.sl label{font-weight:600}
-.sl output{font:800 22px Archivo,sans-serif;white-space:nowrap}
-.sl .hint{font-size:13px;color:var(--mute);margin:2px 0 0}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;touch-action:pan-y}
-input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:9px;background:linear-gradient(90deg,var(--acc) var(--p,0%),var(--line) var(--p,0%))}
-input[type=range]::-moz-range-track{height:10px;border-radius:9px;background:var(--line)}
-input[type=range]::-moz-range-progress{height:10px;border-radius:9px;background:var(--acc)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:#fff;border:3px solid var(--acc);box-shadow:0 2px 8px rgba(0,0,0,.25)}
-input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--acc)}
+.sl{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 16px 12px;margin-bottom:12px;box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 8px 24px -16px rgba(0,0,0,.5)}
+.sl .top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:6px}
+.sl label{font-weight:600;font-size:16px}
+.sl .val{text-align:right;line-height:1.1}
+.sl output{font:800 26px Archivo,sans-serif;white-space:nowrap;background:linear-gradient(90deg,var(--acc),#ffb347);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sl .hr{display:block;font-size:13px;color:var(--mute);white-space:nowrap;margin-top:2px}
+.sl .pct{font-size:12px;font-weight:600;color:var(--mute);margin-left:6px}
+.sl .pct.ok{color:var(--good)}.sl .pct.neg{color:#e0434b}
+.sl .hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+.rng{position:relative;padding-bottom:22px}
+.ticks{position:absolute;left:16px;right:16px;top:34px;height:22px;pointer-events:none}
+.ticks i{position:absolute;top:0;width:2px;height:6px;margin-left:-1px;border-radius:1px;background:var(--line)}
+.ticks i.maj{height:9px;background:color-mix(in srgb,var(--mute) 60%,transparent)}
+.ticks i.on{background:color-mix(in srgb,var(--acc) 80%,transparent)}
+.ticks i.goal{height:12px;width:3px;margin-left:-1.5px;background:var(--good)}
+.ticks b{position:absolute;top:11px;transform:translateX(-50%);font:600 11px Inter,sans-serif;color:var(--mute);white-space:nowrap}
+.ticks b.g{color:var(--good)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:transparent;margin:0;touch-action:pan-y;cursor:pointer;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:99px;background:linear-gradient(90deg,var(--acc),#ffb347 var(--p,0%),var(--line) var(--p,0%));box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-track{height:14px;border-radius:99px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:14px;border-radius:99px;background:linear-gradient(90deg,var(--acc),#ffb347)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-9px;border-radius:50%;background:radial-gradient(circle,#fff 38%,#fff 39%,#ffe3d9 100%);border:0;box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 35%,transparent),0 4px 12px rgba(0,0,0,.35);transition:box-shadow .15s,transform .15s}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12);box-shadow:0 0 0 8px color-mix(in srgb,var(--acc) 30%,transparent),0 4px 14px rgba(0,0,0,.4)}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 35%,transparent),0 4px 12px rgba(0,0,0,.35)}
 .save{font-size:13px;color:var(--mute);text-align:center;margin:6px 0 0;min-height:20px}
 </style>
 </head>
@@ -243,8 +256,20 @@ $('wallRm').addEventListener('click',()=>{setWall(null);storeWall(null)});
 $('noteDate').textContent='Azi, '+now.toLocaleDateString('ro-RO',{day:'numeric',month:'long'});
 
 // sliders
-$('sliders').innerHTML=M.map(m=>`<div class="sl"><div class="top"><label for="s-${m.k}">${m.n}</label><output id="o-${m.k}"></output></div><input type="range" id="s-${m.k}" min="0" max="${m.max}" step="${m.step}" value="0"><p class="hint">${m.hint} · obiectiv ${m.low?'max ':''}${fmt(m,m.goal)}</p></div>`).join('');
-const paint=m=>{const el=$('s-'+m.k);el.style.setProperty('--p',el.value/m.max*100+'%');$('o-'+m.k).textContent=fmt(m,el.value)};
+const ore=v=>{v=+v;const h=Math.floor(v),mi=Math.round((v-h)*60);const H=h===1?'1 oră':h+' ore';return mi?(h?H+' și ':'')+mi+' min':H};
+const tickStep=m=>m.k==='water'?.5:(m.max>8?1:m.step<1?.5:1);
+const ticksHTML=m=>{const st=tickStep(m),n=Math.round(m.max/st);let h='';
+  for(let i=0;i<=n;i++){const v=i*st,x=v/m.max*100,maj=Number.isInteger(v)&&(m.max<=6||v%2===0);
+    h+=`<i class="${v===m.goal?'goal':maj?'maj':''}" data-v="${v}" style="left:${x}%"></i>`}
+  const lab=(v,c)=>`<b class="${c||''}" style="left:${v/m.max*100}%">${v}${m.u.trim()}</b>`;
+  const gx=m.goal/m.max;h+=lab(0)+(gx>.12&&gx<.88?lab(m.goal,'g'):'')+lab(m.max);return h};
+$('sliders').innerHTML=M.map(m=>`<div class="sl"><div class="top"><label for="s-${m.k}">${m.n}<span class="pct" id="c-${m.k}"></span></label><div class="val"><output id="o-${m.k}"></output>${m.u==='h'?`<span class="hr" id="h-${m.k}"></span>`:''}</div></div><div class="rng"><input type="range" id="s-${m.k}" min="0" max="${m.max}" step="${m.step}" value="0"><div class="ticks" aria-hidden="true">${ticksHTML(m)}</div></div><p class="hint">${m.hint} · ${m.low?'neutru la ':'obiectiv '}${fmt(m,m.goal)}${m.weekly?' pe săptămână':''}</p></div>`).join('');
+const paint=m=>{const el=$('s-'+m.k),v=+el.value;el.style.setProperty('--p',v/m.max*100+'%');$('o-'+m.k).textContent=fmt(m,v);
+  if(m.u==='h')$('h-'+m.k).textContent=ore(v);
+  el.parentNode.querySelectorAll('.ticks i').forEach(t=>t.classList.toggle('on',+t.dataset.v<=v&&!t.classList.contains('goal')));
+  const c=$('c-'+m.k);if(m.weekly){c.textContent='';return}
+  const p=part(m,v);c.className='pct'+(p>=1&&!m.low?' ok':p<0?' neg':m.low&&p>0?' ok':'');
+  c.textContent=m.low?(v>m.goal?'scade scorul':v===m.goal?'neutru':v>0?'bine':''):(v>=m.goal?'obiectiv atins':v>0?Math.round(v/m.goal*100)+'%':'')};
 const fillSliders=()=>{const d=day(T);M.forEach(m=>{$('s-'+m.k).value=d[m.k]??0;paint(m)})};
 
 // progress
