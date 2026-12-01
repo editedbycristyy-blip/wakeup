@@ -83,6 +83,34 @@
 .kgt th:first-child,.kgt td:first-child{text-align:left}
 .kgt td{text-align:right;padding:8px 4px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
 .kgt td.up{color:var(--good)}.kgt td.dn{color:#e0434b}
+/* ranks */
+.rank .rk{display:flex;align-items:center;gap:16px}
+.badge{width:76px;height:84px;flex:none}
+.rkname{margin:0;font:800 30px/1 Archivo,Inter,sans-serif;letter-spacing:-.02em}
+.rklv{margin:4px 0 0;font-weight:600;color:var(--mute);font-size:14px}
+.rank .rkt .sub{margin:0}
+.xp{height:12px;margin:14px 0 6px}.xp .fill{background:linear-gradient(90deg,var(--rc1,var(--acc)),var(--rc2,var(--acc2)))}
+.rkpath{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.rkpath div{border-radius:12px;padding:8px 4px;text-align:center;font:700 13px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);line-height:1.2}
+.rkpath div small{display:block;font-weight:500;font-size:11px;color:var(--mute);margin-top:2px}
+.rkpath div.lock{opacity:.45}
+.rkpath div.cur{border-color:var(--rc2);box-shadow:0 0 0 1px var(--rc2) inset}
+.lvbtn{margin-top:12px;width:100%;min-height:44px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.rkpill b{font-family:Archivo,sans-serif}
+.lvlist{list-style:none;margin:0;padding:0}
+.lvlist button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:600 15px Inter,sans-serif;text-align:left;cursor:pointer;padding:0 2px}
+.lvlist button small{color:var(--mute);font-weight:500;font-size:13px;white-space:nowrap}
+.lvlist .rt{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;margin-left:8px;color:#0b0d12}
+.lvup{text-align:center;padding-top:6px}
+.lvup .badge{margin:0 auto 10px;width:110px;height:120px}
+.lvup .big{font:800 44px/1 Archivo,Inter,sans-serif;margin:0}
+.lvup .new{display:inline-block;margin:10px 0 0;padding:6px 12px;border-radius:999px;font:700 13px Inter,sans-serif;color:#0b0d12}
+.sumgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.sumgrid div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.sumgrid .num{display:block;font-size:22px}.sumgrid small{color:var(--mute);font-size:12px}
+.lvacts{display:flex;gap:10px;margin-top:16px}.lvacts button{flex:1;min-height:46px;border-radius:14px;font:700 15px Inter,sans-serif;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.lvacts .pri{border:0;background:linear-gradient(90deg,var(--rc1,var(--acc)),var(--rc2,var(--acc2)));color:#0b0d12}
+.back{background:none;border:0;color:var(--mute);font:600 14px Inter,sans-serif;min-height:44px;padding:0;cursor:pointer}
 /* settings */
 .setbtn{left:max(16px,env(safe-area-inset-left));right:auto;width:44px;padding:0;justify-content:center}
 .setbtn svg{width:20px;height:20px}
@@ -145,7 +173,22 @@ h2{font-size:32px;line-height:1.05;margin:4px 0 18px}
 .wed-frame .grid{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent calc(33.33% - .5px),rgba(255,255,255,.35) 33.33%,transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.35) 66.66%,transparent calc(66.66% + .5px)),linear-gradient(180deg,transparent calc(33.33% - .5px),rgba(255,255,255,.35) 33.33%,transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.35) 66.66%,transparent calc(66.66% + .5px));opacity:0;transition:opacity .2s}
 .wed-frame.drag .grid{opacity:1}
 .wed-frame .ghost{position:absolute;left:0;right:0;bottom:12%;text-align:center;font:800 26px/1 Archivo,sans-serif;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6);pointer-events:none;opacity:.9}
-.wed-top,.wed-hint,.wed-ctl,.wed-row{position:relative;z-index:2}
+.wed-top,.wed-hint,.wed-ctl,.wed-row,.wtabs{position:relative;z-index:2}
+.wtabs{display:flex;align-self:center;background:#15181e;border:1px solid #2a2e36;border-radius:999px;padding:3px;margin-bottom:10px}
+.wtabs button{border:0;background:transparent;color:#9aa0aa;font:600 14px Inter,sans-serif;border-radius:999px;min-height:38px;padding:0 20px;cursor:pointer}
+.wtabs button.on{background:#fff;color:#0b0d12}
+.cropwrap{position:relative;overflow:hidden;touch-action:none}
+.cropwrap[hidden],.wed-frame[hidden],.wed-ctl[hidden],.wed-row[hidden]{display:none}
+.cropwrap canvas{display:block;width:100%;height:100%}
+.cbox{position:absolute;box-shadow:0 0 0 9999px rgba(0,0,0,.62);outline:2px solid #fff;outline-offset:-2px;cursor:move;background:linear-gradient(90deg,transparent calc(33.33% - .5px),rgba(255,255,255,.4) 33.33%,transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.4) 66.66%,transparent calc(66.66% + .5px)),linear-gradient(180deg,transparent calc(33.33% - .5px),rgba(255,255,255,.4) 33.33%,transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.4) 66.66%,transparent calc(66.66% + .5px))}
+.cbox .hd{position:absolute;width:28px;height:28px;border:4px solid #fff}
+.cbox .tl{left:0;top:0;border-right:0;border-bottom:0;cursor:nwse-resize}.cbox .tr{right:0;top:0;border-left:0;border-bottom:0;cursor:nesw-resize}
+.cbox .bl{left:0;bottom:0;border-right:0;border-top:0;cursor:nesw-resize}.cbox .br{right:0;bottom:0;border-left:0;border-top:0;cursor:nwse-resize}
+.cbox .hd::after{content:'';position:absolute;inset:-14px}
+.cbox .ed{position:absolute}
+.cbox .t,.cbox .b{left:28px;right:28px;height:24px;cursor:ns-resize}.cbox .t{top:-12px}.cbox .b{bottom:-12px}
+.cbox .l,.cbox .r{top:28px;bottom:28px;width:24px;cursor:ew-resize}.cbox .l{left:-12px}.cbox .r{right:-12px}
+.cropopts button.on{background:#fff;color:#0b0d12;border-color:#fff}
 .wed-frame{z-index:1}
 .home.has-wall .period{color:color-mix(in srgb,var(--acc2) 75%,#fff)}
 .wed-hint{text-align:center;font-size:13px;color:#9aa0aa;margin:10px 0 6px}
@@ -283,6 +326,13 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
   <section class="pg" id="p0" aria-label="Progres"><div class="in">
     <p class="sub">Progresul tău</p>
     <h2 id="progTitle">Azi</h2>
+    <div class="card rank" id="rankCard">
+      <div class="rk"><div class="badge" id="rkBadge"></div><div class="rkt"><p class="sub">Rank</p><p class="rkname" id="rkName">Ducucit</p><p class="rklv" id="rkLv">Nivelul 1</p></div></div>
+      <div class="track xp"><div class="fill" id="rkFill" style="width:0%"></div></div>
+      <p class="sub" id="rkNext"></p>
+      <div class="rkpath" id="rkPath"></div>
+      <button class="lvbtn" id="lvOpen">Nivele și rezumate</button>
+    </div>
     <div class="ringwrap">
       <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
         <circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="12"/>
@@ -330,7 +380,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
     <p class="line" id="line"></p>
     <p class="date" id="date"></p>
     </div>
-    <div class="today"><span class="pill">Scor azi <b id="homeScore">0%</b></span><span class="pill">Apă <b id="homeWater">0 L</b></span><span class="pill">Somn <b id="homeSleep">0h</b></span></div>
+    <div class="today"><span class="pill rkpill" id="homeRank"></span><span class="pill">Scor azi <b id="homeScore">0%</b></span><span class="pill">Apă <b id="homeWater">0 L</b></span><span class="pill">Somn <b id="homeSleep">0h</b></span></div>
   </section>
 
   <section class="pg" id="p2" aria-label="Jurnal"><div class="in">
@@ -354,15 +404,18 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
 </div></div>
 <div class="wed" id="wed" role="dialog" aria-modal="true" aria-labelledby="wedT" hidden>
   <div class="wed-top"><button id="wedCancel">Anulează</button><h2 id="wedT">Fundal</h2><button class="pri" id="wedSave">Salvează</button></div>
-  <div class="wed-stage" id="wedStage"><div class="wed-frame" id="wedFrame"><canvas id="wedCv"></canvas><div class="grid"></div><div class="ghost" id="wedGhost">Good morning</div></div></div>
-  <p class="wed-hint">Trage cu degetul ca să încadrezi. Ciupește sau folosește Zoom pentru crop.</p>
-  <div class="wed-ctl">
+  <div class="wtabs" id="wTabs" role="tablist"><button data-m="crop" role="tab">Crop</button><button data-m="frame" role="tab" class="on">Încadrare</button></div>
+  <div class="wed-stage" id="wedStage"><div class="cropwrap" id="cropWrap" hidden><canvas id="cropCv"></canvas><div class="cbox" id="cBox"><i class="hd tl" data-h="tl"></i><i class="hd tr" data-h="tr"></i><i class="hd bl" data-h="bl"></i><i class="hd br" data-h="br"></i><i class="ed t" data-h="t"></i><i class="ed b" data-h="b"></i><i class="ed l" data-h="l"></i><i class="ed r" data-h="r"></i></div></div><div class="wed-frame" id="wedFrame"><canvas id="wedCv"></canvas><div class="grid"></div><div class="ghost" id="wedGhost">Good morning</div></div></div>
+  <p class="wed-hint" id="wHint">Trage cu degetul ca să încadrezi. Ciupește sau folosește Zoom.</p>
+  <div class="wed-row cropopts" id="cropOpts" hidden><button data-a="free" class="on">Liber</button><button data-a="screen">Ecran</button><button data-a="1">1:1</button><button data-a="0.8">4:5</button><button id="cropAll">Toată poza</button></div>
+  <div class="wed-ctl" id="frameCtl">
     <label>Zoom<input type="range" id="wZoom" min="1" max="4" step="0.01" value="1"><output id="oZoom">1×</output></label>
     <label>Blur<input type="range" id="wBlur" min="0" max="24" step="1" value="0"><output id="oBlur">0</output></label>
     <label>Luminozitate<input type="range" id="wDim" min="40" max="120" step="1" value="100"><output id="oDim">100%</output></label>
   </div>
   <div class="wed-row"><button id="wedReset">Resetează</button><button id="wedNew">Altă poză</button></div>
 </div>
+<div class="sheet" id="lvSheet" role="dialog" aria-modal="true" aria-labelledby="lvT"><div class="panel" id="lvPanel"></div></div>
 <div class="chip" id="chip" role="status" aria-live="polite"></div>
 <nav class="nav" aria-label="Pagini">
   <button data-go="0">Progres</button><button data-go="1" class="on">Start</button><button data-go="2">Jurnal</button>
@@ -456,12 +509,42 @@ function drawEd(){if(!W.img)return;const cv=$('wedCv');paintTo(cv.getContext('2d
   cv.style.filter=`blur(${W.fx.blur*cv.clientWidth/Math.max(1,home.clientWidth)}px) brightness(${W.fx.dim/100})`;
   const set=(id,o,v,t,mn,mx)=>{$(id).value=v;$(id).style.setProperty('--p',(v-mn)/(mx-mn)*100+'%');$(o).textContent=t};
   set('wZoom','oZoom',W.fx.zoom,(Math.round(W.fx.zoom*10)/10)+'×',1,4);set('wBlur','oBlur',W.fx.blur,W.fx.blur,0,24);set('wDim','oDim',W.fx.dim,W.fx.dim+'%',40,120)}
-async function openEditor(src,fx){try{W.img=await loadImg(src)}catch(e){chip('Nu am putut deschide poza',true);return}
-  W.src=src;W.fx=Object.assign({zoom:1,ox:0,oy:0,blur:0,dim:100},fx||{});
+let wMode='frame',cAsp='free';
+function applyCrop(){const o=W.orig,c=W.fx.crop,cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(o.width*c.w));cv.height=Math.max(1,Math.round(o.height*c.h));
+  cv.getContext('2d').drawImage(o,o.width*c.x,o.height*c.y,o.width*c.w,o.height*c.h,0,0,cv.width,cv.height);W.img=cv}
+function setMode(m){wMode=m;document.querySelectorAll('#wTabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  const c=m==='crop';$('cropWrap').hidden=!c;$('cropOpts').hidden=!c;$('wedFrame').hidden=c;$('frameCtl').hidden=c;
+  $('wHint').textContent=c?'Trage colțurile sau marginile ca să tai poza. Trage din mijloc ca s-o muți.':'Trage cu degetul ca să încadrezi. Ciupește sau folosește Zoom.';
+  if(c)layoutCrop();else{applyCrop();layoutFrame()}}
+function layoutCrop(){const st=$('wedStage'),o=W.orig,ar=o.width/o.height;let w=st.clientWidth,h=w/ar;if(h>st.clientHeight){h=st.clientHeight;w=h*ar}
+  const wr=$('cropWrap');wr.style.width=w+'px';wr.style.height=h+'px';const cv=$('cropCv'),dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  cv.getContext('2d').drawImage(o,0,0,cv.width,cv.height);cv.style.filter=`brightness(${W.fx.dim/100})`;drawCrop()}
+function drawCrop(){const c=W.fx.crop,b=$('cBox');b.style.left=c.x*100+'%';b.style.top=c.y*100+'%';b.style.width=c.w*100+'%';b.style.height=c.h*100+'%';
+  document.querySelectorAll('#cropOpts [data-a]').forEach(x=>x.classList.toggle('on',x.dataset.a===cAsp))}
+const aspN=()=>{if(cAsp==='free')return 0;const a=cAsp==='screen'?frameAR():+cAsp;return a*W.orig.height/W.orig.width};// w/h in normalized units
+function fitAsp(){const k=aspN();if(!k)return;const c=W.fx.crop,cx=c.x+c.w/2,cy=c.y+c.h/2;let w=c.w,h=w/k;if(h>1){h=1;w=h*k}if(w>1){w=1;h=w/k}
+  c.w=w;c.h=h;c.x=Math.min(1-w,Math.max(0,cx-w/2));c.y=Math.min(1-h,Math.max(0,cy-h/2))}
+let cDrag=null;
+$('cBox').addEventListener('pointerdown',e=>{e.preventDefault();const b=$('cBox');b.setPointerCapture(e.pointerId);cDrag={h:e.target.dataset.h||'move',x:e.clientX,y:e.clientY,c:Object.assign({},W.fx.crop)}});
+$('cBox').addEventListener('pointermove',e=>{if(!cDrag)return;const wr=$('cropWrap'),dx=(e.clientX-cDrag.x)/wr.clientWidth,dy=(e.clientY-cDrag.y)/wr.clientHeight,o=cDrag.c,h=cDrag.h,MIN=.08,k=aspN();
+  let x0=o.x,y0=o.y,x1=o.x+o.w,y1=o.y+o.h;
+  if(h==='move'){const nx=Math.min(1-o.w,Math.max(0,o.x+dx)),ny=Math.min(1-o.h,Math.max(0,o.y+dy));W.fx.crop={x:nx,y:ny,w:o.w,h:o.h};drawCrop();return}
+  if(h.includes('l'))x0=Math.min(x1-MIN,Math.max(0,o.x+dx));if(h.includes('r'))x1=Math.max(x0+MIN,Math.min(1,x1+dx));
+  if(h.includes('t'))y0=Math.min(y1-MIN,Math.max(0,o.y+dy));if(h.includes('b'))y1=Math.max(y0+MIN,Math.min(1,y1+dy));
+  if(k){let w=x1-x0,hh=y1-y0;if(h==='t'||h==='b'){w=hh*k}else{hh=w/k}
+    if(h.includes('t'))y0=y1-hh;else y1=y0+hh;if(h.includes('l'))x0=x1-w;else x1=x0+w;
+    if(x0<0||x1>1||y0<0||y1>1||w<MIN||hh<MIN)return}
+  W.fx.crop={x:x0,y:y0,w:x1-x0,h:y1-y0};drawCrop()});
+const cUp=()=>{if(cDrag){cDrag=null;W.fx.ox=0;W.fx.oy=0}};$('cBox').addEventListener('pointerup',cUp);$('cBox').addEventListener('pointercancel',cUp);
+$('wTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.m!==wMode)setMode(b.dataset.m)});
+$('cropOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='cropAll'){W.fx.crop={x:0,y:0,w:1,h:1};cAsp='free'}else{cAsp=b.dataset.a;fitAsp()}W.fx.ox=0;W.fx.oy=0;drawCrop()});
+async function openEditor(src,fx){try{W.orig=await loadImg(src)}catch(e){chip('Nu am putut deschide poza',true);return}
+  W.src=src;W.fx=Object.assign({zoom:1,ox:0,oy:0,blur:0,dim:100,crop:{x:0,y:0,w:1,h:1}},JSON.parse(JSON.stringify(fx||{})));cAsp='free';applyCrop();
   const g=G.find(x=>{const h=new Date().getHours(),hh=h<5?h+24:h;return hh>=x.from&&hh<x.to})||G[0];$('wedGhost').textContent=g.h;
-  $('wed').hidden=false;requestAnimationFrame(layoutFrame)}
-const closeEd=()=>{$('wed').hidden=true;W.img=null};
-addEventListener('resize',()=>{if(!$('wed').hidden)layoutFrame()});
+  $('wed').hidden=false;requestAnimationFrame(()=>setMode('frame'))}
+const closeEd=()=>{$('wed').hidden=true;W.img=null;W.orig=null};
+addEventListener('resize',()=>{if(!$('wed').hidden)wMode==='crop'?layoutCrop():layoutFrame()});
 const fr=$('wedFrame');
 fr.addEventListener('pointerdown',e=>{fr.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});fr.classList.add('drag');
   if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:W.fx.zoom}}});
@@ -474,12 +557,12 @@ fr.addEventListener('wheel',e=>{e.preventDefault();W.fx.zoom=Math.max(1,Math.min
 $('wZoom').addEventListener('input',e=>{W.fx.zoom=+e.target.value;drawEd()});
 $('wBlur').addEventListener('input',e=>{W.fx.blur=+e.target.value;drawEd()});
 $('wDim').addEventListener('input',e=>{W.fx.dim=+e.target.value;drawEd()});
-$('wedReset').addEventListener('click',()=>{W.fx={zoom:1,ox:0,oy:0,blur:0,dim:100};drawEd()});
+$('wedReset').addEventListener('click',()=>{W.fx={zoom:1,ox:0,oy:0,blur:0,dim:100,crop:{x:0,y:0,w:1,h:1}};cAsp='free';applyCrop();wMode==='crop'?layoutCrop():drawEd()});
 $('wedNew').addEventListener('click',()=>$('wallIn').click());
 $('wedCancel').addEventListener('click',closeEd);
-$('wedSave').addEventListener('click',()=>{if(!W.img)return;const ar=frameAR(),H=Math.min(1600,Math.round(home.clientHeight*2)),Wd=Math.round(H*ar);
+$('wedSave').addEventListener('click',()=>{if(!W.orig)return;applyCrop();const ar=frameAR(),H=Math.min(1600,Math.round(home.clientHeight*2)),Wd=Math.round(H*ar);
   const c=document.createElement('canvas');c.width=Wd;c.height=H;paintTo(c.getContext('2d'),Wd,H);const out=c.toDataURL('image/jpeg',.82);
-  FX={blur:W.fx.blur,dim:W.fx.dim,zoom:W.fx.zoom,ox:W.fx.ox,oy:W.fx.oy};
+  FX={blur:W.fx.blur,dim:W.fx.dim,zoom:W.fx.zoom,ox:W.fx.ox,oy:W.fx.oy,crop:W.fx.crop};
   LS.set('wakeup-wall-orig',null);const okO=LS.set('wakeup-wall-orig',W.src),okW=LS.set('wakeup-wall',out);LS.set('wakeup-wall-fx',JSON.stringify(FX));
   if(!okW){chip('Poza e prea mare pentru telefon',true);return}
   setWall(out);closeEd();chip(okO?'✓ Fundal salvat':'✓ Salvat (fără opțiunea de re-editare)')});
@@ -529,9 +612,61 @@ const render=()=>{
   $('stStreak').textContent=st;
   const sum=k=>days.reduce((a,x)=>a+(+day(key(x))[k]||0),0);
   $('stGym').textContent=+sum('gym').toFixed(1)+'h';$('stEdit').textContent=+sum('edit').toFixed(1)+'h';
-  renderKg();renderWeek();
+  renderKg();renderWeek();renderRank();
   renderCal();
 };
+// ranks & levels
+const RK=[{n:'Ducucit',c1:'#9a5b2e',c2:'#e3a46f'},{n:'Greoi',c1:'#7d8796',c2:'#e9eef5'},{n:'Bazat',c1:'#b8860b',c2:'#ffe27a'},{n:'Dur',c1:'#2563ff',c2:'#22d3ee'}];
+const MAXLV=40,need=n=>100+15*(n-1);
+const dayXp=k=>{const s=score(k);return s+(s>=90?20:0)};
+const rankOf=lv=>RK[Math.min(RK.length-1,Math.floor((lv-1)/10))];
+function levels(){const ks=Object.keys(S.days).filter(k=>k<=T&&M.some(m=>S.days[k][m.k]!=null)).sort();
+  let lv=1,into=0,xp=0;const ups=[];
+  for(const k of ks){let g=dayXp(k);xp+=g;into+=g;while(lv<MAXLV&&into>=need(lv)){into-=need(lv);lv++;ups.push({lv,date:k})}}
+  if(lv>=MAXLV)into=need(MAXLV);return{lv,into,xp,ups,first:ks[0]}}
+const badge=(lv,big)=>{const r=rankOf(lv),id='g'+lv+(big?'b':'')+Math.random().toString(36).slice(2,6);
+  return `<svg viewBox="0 0 100 110" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${r.c2}"/><stop offset="1" stop-color="${r.c1}"/></linearGradient></defs>
+  <path d="M50 4 93 28v54L50 106 7 82V28z" fill="url(#${id})"/><path d="M50 14 84 33v44L50 96 16 77V33z" fill="rgba(0,0,0,.28)"/><path d="M50 4 93 28 50 50 7 28z" fill="rgba(255,255,255,.18)"/>
+  <text x="50" y="66" text-anchor="middle" font-family="Archivo,Inter,sans-serif" font-weight="800" font-size="${lv>9?34:38}" fill="#fff">${lv}</text></svg>`};
+let LV=null;
+function renderRank(){LV=levels();const {lv,into}=LV,r=rankOf(lv),rc=$('rankCard');
+  rc.style.setProperty('--rc1',r.c1);rc.style.setProperty('--rc2',r.c2);
+  $('rkBadge').innerHTML=badge(lv);$('rkName').textContent=r.n;$('rkLv').textContent='Nivelul '+lv+' · '+LV.xp+' XP';
+  const nd=need(lv);$('rkFill').style.width=(lv>=MAXLV?100:Math.round(into/nd*100))+'%';
+  const ri=RK.indexOf(r),nextR=RK[ri+1];
+  $('rkNext').textContent=lv>=MAXLV?'Nivel maxim. Ești Dur.':(nd-into)+' XP până la nivelul '+(lv+1)+(nextR?' · '+nextR.n+' se deblochează la nivelul '+((ri+1)*10+1):'');
+  $('rkPath').innerHTML=RK.map((x,i)=>`<div class="${i>ri?'lock':''}${i===ri?' cur':''}" style="${i<=ri?`color:${x.c2}`:''}">${x.n}<small>${i>ri?'blocat':'nv '+(i*10+1)+'–'+(i*10+10)}</small></div>`).join('');
+  $('homeRank').innerHTML=`${r.n} <b>· Nv ${lv}</b>`;
+  if(P.lastLv==null){P.lastLv=lv;saveP()}else if(lv>P.lastLv){const from=P.lastLv;P.lastLv=lv;saveP();showLevelUp(lv,rankOf(from)!==r)}else if(lv<P.lastLv){P.lastLv=lv;saveP()}}
+function levelRange(lv){const u=LV.ups,i=u.findIndex(x=>x.lv===lv);if(i<0)return null;const end=u[i].date;
+  const start=i>0?u[i-1].date:LV.first;return{start:i>0?(()=>{const d=new Date(start+'T12:00');d.setDate(d.getDate()+1);return key(d)})():start,end}}
+function levelSummary(lv){const rg=levelRange(lv);if(!rg)return '<p class="sub">Nu am date pentru nivelul ăsta.</p>';
+  let ks=Object.keys(S.days).filter(k=>k>=rg.start&&k<=rg.end&&M.some(m=>S.days[k][m.k]!=null)).sort();if(!ks.length)ks=[rg.end];
+  const f1=v=>String(Math.round(v*10)/10),fd=k=>new Date(k+'T12:00').toLocaleDateString('ro-RO',{day:'numeric',month:'short'});
+  const avg=Math.round(ks.reduce((a,k)=>a+score(k),0)/ks.length),best=ks.reduce((a,k)=>score(k)>score(a)?k:a,ks[0]);
+  const cells=[[ks.length,ks.length===1?'zi notată':'zile notate'],[avg+'%','scor mediu']];
+  M.forEach(m=>{const vs=ks.map(k=>day(k)[m.k]).filter(v=>v!=null).map(Number);if(!vs.length)return;const tot=vs.reduce((a,b)=>a+b,0);
+    if(m.low)cells.push([f1(tot/vs.length)+m.u,esc(m.n)+' (medie/zi)']);else cells.push([f1(tot)+m.u,esc(m.n)+' în total'])});
+  const kgs=Object.keys(S.days).filter(k=>k<=rg.end&&S.days[k].kg!=null).sort(),inR=kgs.filter(k=>k>=rg.start);
+  if(inR.length){const before=kgs.filter(k=>k<rg.start),a=before.length?S.days[before[before.length-1]].kg:S.days[inR[0]].kg,b=S.days[inR[inR.length-1]].kg,d=b-a;cells.push([(d>0?'+':d<0?'−':'±')+f1(Math.abs(d))+' kg','greutate'])}
+  return `<p class="sub">${fd(ks[0])} – ${fd(rg.end)} · cea mai bună zi: ${fd(best)} (${score(best)}%)</p><div class="sumgrid">${cells.map(([a,b])=>`<div><span class="num">${a}</span><small>${b}</small></div>`).join('')}</div>`}
+const lvS=$('lvSheet'),lvP=$('lvPanel');
+const openLv=html=>{const r=rankOf(LV.lv);lvP.style.setProperty('--rc1',r.c1);lvP.style.setProperty('--rc2',r.c2);lvP.innerHTML=html;lvS.classList.add('open')};
+function showLevelUp(lv,newRank){const r=rankOf(lv);
+  openLv(`<div class="lvup"><div class="badge">${badge(lv,1)}</div><p class="sub">Ai urcat</p><p class="big">Nivelul ${lv}</p>
+    ${newRank?`<span class="new" style="background:linear-gradient(90deg,${r.c1},${r.c2})">Rank nou deblocat: ${r.n}</span>`:`<p class="sub" style="margin-top:6px">${r.n}</p>`}</div>
+    <div class="lvacts"><button data-a="close">Mai târziu</button><button class="pri" data-a="sum" data-lv="${lv}">Vezi rezumatul</button></div>`)}
+function showLevelList(){const u=LV.ups.slice().reverse();
+  openLv(`<div class="ph"><h2>Nivele</h2><button class="x" data-a="close" aria-label="Închide">×</button></div>
+    ${u.length?`<p class="sub">Apasă pe un nivel ca să vezi ce ai făcut până la el.</p><ul class="lvlist">${u.map(x=>{const r=rankOf(x.lv);return `<li><button data-a="sum" data-lv="${x.lv}"><span>Nivelul ${x.lv}<span class="rt" style="background:${r.c2}">${r.n}</span></span><small>${new Date(x.date+'T12:00').toLocaleDateString('ro-RO',{day:'numeric',month:'short'})} ›</small></button></li>`}).join('')}</ul>`:'<p class="sub">Încă n-ai urcat de nivel. Fiecare zi notată îți dă XP egal cu scorul zilei (+20 bonus peste 90%).</p>'}`)}
+function showSummary(lv,fromList){const r=rankOf(lv);
+  openLv(`<div class="ph"><h2>Rezumat · Nivelul ${lv}</h2><button class="x" data-a="close" aria-label="Închide">×</button></div>
+    <p class="sub" style="color:${r.c2};font-weight:700">${r.n}</p>${levelSummary(lv)}
+    ${fromList?'<button class="back" data-a="list">‹ Înapoi la nivele</button>':''}`)}
+lvP.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='close')lvS.classList.remove('open');if(a==='list')showLevelList();if(a==='sum')showSummary(+b.dataset.lv,!!b.closest('.lvlist'))});
+lvS.addEventListener('click',e=>{if(e.target===lvS)lvS.classList.remove('open')});
+$('lvOpen').addEventListener('click',showLevelList);
 function renderKg(){const ks=Object.keys(S.days).filter(k=>k<=T&&S.days[k].kg!=null).sort();
   const g=P.goal;if(document.activeElement!==$('kgGoal'))$('kgGoal').value=g??'';
   const f1=v=>String(Math.round(v*10)/10),sg=d=>(d>0?'+':d<0?'−':'±')+f1(Math.abs(d));
