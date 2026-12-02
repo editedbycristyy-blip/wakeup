@@ -83,6 +83,22 @@
 .kgt th:first-child,.kgt td:first-child{text-align:left}
 .kgt td{text-align:right;padding:8px 4px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
 .kgt td.up{color:var(--good)}.kgt td.dn{color:#e0434b}
+/* xp bars */
+.xph{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.xph h3{margin:0}
+.multi{font:800 14px Archivo,Inter,sans-serif;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.multi.on{border:0;color:#0b0d12;background:linear-gradient(90deg,var(--rc1,var(--acc)),var(--rc2,var(--acc2)));box-shadow:0 0 18px color-mix(in srgb,var(--rc2,var(--acc2)) 45%,transparent)}
+.xpbar .track{height:12px;border-radius:4px;background:color-mix(in srgb,var(--line) 70%,transparent);box-shadow:inset 0 1px 2px rgba(0,0,0,.35);position:relative;overflow:hidden}
+.xpbar .track::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(0,0,0,.35) calc(10% - 2px) 10%);pointer-events:none}
+.xpbar .fill{border-radius:3px;background:linear-gradient(90deg,var(--rc1,var(--acc)),var(--rc2,var(--acc2)));box-shadow:0 0 10px color-mix(in srgb,var(--rc2,var(--acc2)) 50%,transparent)}
+.xpbar .fill.ok{background:linear-gradient(90deg,var(--good),#b6ffd9)}
+.xpbar .fill.bad{background:linear-gradient(90deg,#e0434b,#ff8a8f);box-shadow:none}
+.xpv{font:800 15px Archivo,Inter,sans-serif;white-space:nowrap}.xpv em{font:500 12px Inter,sans-serif;color:var(--mute);font-style:normal}
+.xpv.full{color:var(--good)}.xpv.neg{color:#e0434b}
+.bsub{margin:3px 0 0;font-size:12px;color:var(--mute)}
+.xptot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px;border-top:1px solid var(--line);margin-top:12px;padding-top:12px;font-weight:600}
+.xptot b{font:800 24px Archivo,Inter,sans-serif;background:linear-gradient(90deg,var(--rc1,var(--acc)),var(--rc2,var(--acc2)));-webkit-background-clip:text;background-clip:text;color:transparent}
+.xptot small{color:var(--mute);font-weight:500}.xptot .xpm{flex-basis:100%;text-align:right;margin-top:-4px}
+.wkprog{flex-basis:100%;margin:6px 0 0;font-size:13px;color:var(--mute);font-weight:500}
 /* ranks */
 .rank .rk{display:flex;align-items:center;gap:16px}
 .badge{width:76px;height:84px;flex:none}
@@ -345,7 +361,9 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
       <p class="sub" id="wsRange"></p><div class="wsk" id="wsKpi"></div>
       <h4>Ce ai făcut bine</h4><ul class="wl good" id="wsGood"></ul>
       <h4>Ce poți îmbunătăți</h4><ul class="wl bad" id="wsBad"></ul></div>
-    <div class="card"><h3>Obiectivele de azi</h3><div id="bars"></div><p class="rule">Sub o treime din obiectiv îți scade scorul. Telefonul: sub 3h adaugă, 3h e neutru, peste 3h scade.</p></div>
+    <div class="card xpcard"><div class="xph"><h3>XP de azi</h3><span class="multi" id="multiChip"></span></div><div id="bars"></div>
+      <div class="xptot" id="xpTot"></div>
+      <p class="rule">Fiecare obiectiv dă XP cât de aproape ești de el. Sub o treime din obiectiv pierzi XP. Telefonul: sub 3h câștigi, 3h e neutru, peste 3h pierzi. Peste 90% pe zi primești +20 XP bonus. Fiecare săptămână plină (7/7 zile notate) îți crește XP-ul cu 0,1× pentru săptămâna următoare, până la 1,5×.</p></div>
     <div class="card"><h3>Ultimele 7 zile</h3><div class="week" id="week"></div></div>
     <div class="card"><div class="stats">
       <div><span class="num" id="stStreak">0</span><small>zile la rând peste 70%</small></div>
@@ -601,11 +619,19 @@ const render=()=>{
   $('ringNum').textContent=sc+'%';
   $('ringMsg').textContent=sc>=90?'Zi perfectă. Respect.':sc>=70?'Foarte bine, mai ai puțin.':sc>=40?'E pe drum bun.':'Hai să începem ziua.';
   $('homeScore').textContent=sc+'%';[['water','homeWater'],['sleep','homeSleep']].forEach(([k,id])=>{const m=M.find(x=>x.k===k),el=$(id);el.parentNode.hidden=!m;if(m){el.parentNode.firstChild.textContent=m.n+' ';el.textContent=fmt(m,d[k]??0)}});
-  $('bars').innerHTML=M.map(m=>{const v=val(m,T),p=part(m,v);
-    const w=m.low?Math.min(v/m.max*100,100):Math.max(0,Math.min(v/m.goal,1)*100);
-    const cls=p>=1&&!m.low?' ok':p<0?' bad':m.low&&p>0?' ok':'';
-    const tag=p<0?(m.low?' · scade scorul':' · sub obiectiv'):m.low&&v>0&&p===0?' · neutru':'';
-    return `<div class="bar"><div class="top"><span>${esc(m.n)}<small class="tag${p<0?' neg':''}">${tag}</small></span><span>${fmt(m,v)} / ${m.low?'neutru la ':''}${fmt(m,m.goal)}${m.weekly?' pe săpt.':''}</span></div><div class="track">${m.low?`<div class="mark" style="left:${m.goal/m.max*100}%"></div>`:''}<div class="fill${cls}" style="width:${Math.round(w)}%"></div></div></div>`}).join('');
+  const nN=M.filter(m=>!m.low).length||1,mu=mult(T),logT=isLogged(T);
+  const xpOf=(m,p)=>(m.low&&d[m.k]==null)?0:p*100/nN,maxOf=100/nN;
+  $('bars').innerHTML=M.map(m=>{const v=val(m,T),p=part(m,v),x=xpOf(m,p),xr=Math.round(x*mu);
+    const w=m.low?Math.max(0,p)*100:Math.max(0,Math.min(1,p))*100;
+    const cls=p>=1?' ok':p<0?' bad':'';
+    const tag=p<0?(m.low?' · pierzi XP':' · sub obiectiv'):m.low&&v>0&&p===0?' · neutru':'';
+    return `<div class="bar xpbar"><div class="top"><span>${esc(m.n)}<small class="tag${p<0?' neg':''}">${tag}</small></span><span class="xpv${p<0?' neg':p>=1?' full':''}">${xr>0?'+':xr<0?'−':''}${Math.abs(xr)} <em>/ ${Math.round(maxOf*mu)} XP</em></span></div><div class="track">${p<0?`<div class="fill bad" style="width:${Math.round(Math.min(1,-p)*100)}%"></div>`:`<div class="fill${cls}" style="width:${Math.round(w)}%"></div>`}</div><p class="bsub">${fmt(m,v)} din ${m.low?'max ':''}${fmt(m,m.goal)}${m.weekly?' pe săptămână':''}</p></div>`}).join('');
+  {const sc=score(T),bon=sc>=90?20:0,tot=Math.round((sc+bon)*mu);
+   $('xpTot').innerHTML=`<span>Total azi${bon?' <small>(+20 bonus zi perfectă)</small>':''}</span><b>${logT?tot:0} XP</b>`+(mu>1?`<small class="xpm">${sc+bon} × ${mu.toFixed(1)}</small>`:'');
+   const mk=monKey(T);let done=0;for(let i=0;i<7;i++){const k=addD(mk,i);if(k<=T&&isLogged(k))done++}
+   const nxt=Math.min(MMAX,Math.round((mu+MSTEP)*10)/10);
+   $('multiChip').textContent=mu.toFixed(1)+'×';$('multiChip').classList.toggle('on',mu>1);
+   $('multiChip').title='';$('xpTot').insertAdjacentHTML('beforeend',`<p class="wkprog">Săptămâna asta: ${done}/7 zile notate${done===7?' · săptămână plină! Săptămâna viitoare ai '+(mu>=MMAX?MMAX.toFixed(1):(nxt).toFixed(1))+'×':' · completează-o pentru '+(mu>=MMAX?MMAX.toFixed(1):nxt.toFixed(1))+'× săptămâna viitoare'}</p>`)}
   const days=[];for(let i=6;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);days.push(x)}
   $('week').innerHTML=days.map(x=>{const s=score(key(x));return `<div class="wk${key(x)===T?' now':''}"><span class="v">${s}</span><div class="col" style="height:${Math.max(s,3)}%"></div><small>${x.toLocaleDateString('ro-RO',{weekday:'short'}).slice(0,2)}</small></div>`}).join('');
   let st=0;for(let i=0;i<400;i++){const x=new Date();x.setDate(x.getDate()-i);const s=score(key(x));if(s>=70)st++;else if(i>0)break;}
@@ -618,7 +644,14 @@ const render=()=>{
 // ranks & levels
 const RK=[{n:'Ducucit',c1:'#9a5b2e',c2:'#e3a46f'},{n:'Greoi',c1:'#7d8796',c2:'#e9eef5'},{n:'Bazat',c1:'#b8860b',c2:'#ffe27a'},{n:'Dur',c1:'#2563ff',c2:'#22d3ee'}];
 const MAXLV=40,need=n=>100+15*(n-1);
-const dayXp=k=>{const s=score(k);return s+(s>=90?20:0)};
+const MSTEP=.1,MMAX=1.5;
+const monKey=k=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return key(d)};
+const addD=(k,n)=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);return key(d)};
+const isLogged=k=>!!S.days[k]&&M.some(m=>S.days[k][m.k]!=null);
+const fullWeek=mk=>{for(let i=0;i<7;i++){const k=addD(mk,i);if(k>T||!isLogged(k))return false}return true};
+function mult(k){let mk=addD(monKey(k),-7),n=0;while(n<(MMAX-1)/MSTEP-1e-9&&fullWeek(mk)){n++;mk=addD(mk,-7)}return Math.round((1+n*MSTEP)*10)/10}
+const baseXp=k=>{const s=score(k);return s+(s>=90?20:0)};
+const dayXp=k=>Math.round(baseXp(k)*mult(k));
 const rankOf=lv=>RK[Math.min(RK.length-1,Math.floor((lv-1)/10))];
 function levels(){const ks=Object.keys(S.days).filter(k=>k<=T&&M.some(m=>S.days[k][m.k]!=null)).sort();
   let lv=1,into=0,xp=0;const ups=[];
@@ -630,8 +663,8 @@ const badge=(lv,big)=>{const r=rankOf(lv),id='g'+lv+(big?'b':'')+Math.random().t
   <text x="50" y="66" text-anchor="middle" font-family="Archivo,Inter,sans-serif" font-weight="800" font-size="${lv>9?34:38}" fill="#fff">${lv}</text></svg>`};
 let LV=null;
 function renderRank(){LV=levels();const {lv,into}=LV,r=rankOf(lv),rc=$('rankCard');
-  rc.style.setProperty('--rc1',r.c1);rc.style.setProperty('--rc2',r.c2);
-  $('rkBadge').innerHTML=badge(lv);$('rkName').textContent=r.n;$('rkLv').textContent='Nivelul '+lv+' · '+LV.xp+' XP';
+  document.documentElement.style.setProperty('--rc1',r.c1);document.documentElement.style.setProperty('--rc2',r.c2);
+  $('rkBadge').innerHTML=badge(lv);$('rkName').textContent=r.n;$('rkLv').textContent='Nivelul '+lv+' · '+LV.xp+' XP'+(mult(T)>1?' · '+mult(T).toFixed(1)+'×':'');
   const nd=need(lv);$('rkFill').style.width=(lv>=MAXLV?100:Math.round(into/nd*100))+'%';
   const ri=RK.indexOf(r),nextR=RK[ri+1];
   $('rkNext').textContent=lv>=MAXLV?'Nivel maxim. Ești Dur.':(nd-into)+' XP până la nivelul '+(lv+1)+(nextR?' · '+nextR.n+' se deblochează la nivelul '+((ri+1)*10+1):'');
@@ -644,7 +677,7 @@ function levelSummary(lv){const rg=levelRange(lv);if(!rg)return '<p class="sub">
   let ks=Object.keys(S.days).filter(k=>k>=rg.start&&k<=rg.end&&M.some(m=>S.days[k][m.k]!=null)).sort();if(!ks.length)ks=[rg.end];
   const f1=v=>String(Math.round(v*10)/10),fd=k=>new Date(k+'T12:00').toLocaleDateString('ro-RO',{day:'numeric',month:'short'});
   const avg=Math.round(ks.reduce((a,k)=>a+score(k),0)/ks.length),best=ks.reduce((a,k)=>score(k)>score(a)?k:a,ks[0]);
-  const cells=[[ks.length,ks.length===1?'zi notată':'zile notate'],[avg+'%','scor mediu']];
+  const cells=[[ks.length,ks.length===1?'zi notată':'zile notate'],[avg+'%','scor mediu'],[ks.reduce((a,k)=>a+dayXp(k),0)+' XP','câștigat'],[Math.max(...ks.map(mult)).toFixed(1)+'×','multiplicator maxim']];
   M.forEach(m=>{const vs=ks.map(k=>day(k)[m.k]).filter(v=>v!=null).map(Number);if(!vs.length)return;const tot=vs.reduce((a,b)=>a+b,0);
     if(m.low)cells.push([f1(tot/vs.length)+m.u,esc(m.n)+' (medie/zi)']);else cells.push([f1(tot)+m.u,esc(m.n)+' în total'])});
   const kgs=Object.keys(S.days).filter(k=>k<=rg.end&&S.days[k].kg!=null).sort(),inR=kgs.filter(k=>k>=rg.start);
@@ -658,7 +691,7 @@ function showLevelUp(lv,newRank){const r=rankOf(lv);
     <div class="lvacts"><button data-a="close">Mai târziu</button><button class="pri" data-a="sum" data-lv="${lv}">Vezi rezumatul</button></div>`)}
 function showLevelList(){const u=LV.ups.slice().reverse();
   openLv(`<div class="ph"><h2>Nivele</h2><button class="x" data-a="close" aria-label="Închide">×</button></div>
-    ${u.length?`<p class="sub">Apasă pe un nivel ca să vezi ce ai făcut până la el.</p><ul class="lvlist">${u.map(x=>{const r=rankOf(x.lv);return `<li><button data-a="sum" data-lv="${x.lv}"><span>Nivelul ${x.lv}<span class="rt" style="background:${r.c2}">${r.n}</span></span><small>${new Date(x.date+'T12:00').toLocaleDateString('ro-RO',{day:'numeric',month:'short'})} ›</small></button></li>`}).join('')}</ul>`:'<p class="sub">Încă n-ai urcat de nivel. Fiecare zi notată îți dă XP egal cu scorul zilei (+20 bonus peste 90%).</p>'}`)}
+    ${u.length?`<p class="sub">Apasă pe un nivel ca să vezi ce ai făcut până la el.</p><ul class="lvlist">${u.map(x=>{const r=rankOf(x.lv);return `<li><button data-a="sum" data-lv="${x.lv}"><span>Nivelul ${x.lv}<span class="rt" style="background:${r.c2}">${r.n}</span></span><small>${new Date(x.date+'T12:00').toLocaleDateString('ro-RO',{day:'numeric',month:'short'})} ›</small></button></li>`}).join('')}</ul>`:'<p class="sub">Încă n-ai urcat de nivel. Fiecare zi notată îți dă XP din obiective (+20 bonus peste 90%), iar săptămânile pline îți cresc multiplicatorul.</p>'}`)}
 function showSummary(lv,fromList){const r=rankOf(lv);
   openLv(`<div class="ph"><h2>Rezumat · Nivelul ${lv}</h2><button class="x" data-a="close" aria-label="Închide">×</button></div>
     <p class="sub" style="color:${r.c2};font-weight:700">${r.n}</p>${levelSummary(lv)}
